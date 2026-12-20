@@ -1,0 +1,10 @@
+streamlit
+python-pptx
+python-docx
+pymupdf
+rank_bm25
+numpy
+pandas
+altair
+scikit-learn
+jieba

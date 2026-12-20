@@ -1,0 +1,17 @@
+# 典雅书卷风主题：米白底 + 墨绿主色 + 墨褐字
+[theme]
+primaryColor = "#4A6B5B"
+backgroundColor = "#FBF9F4"
+secondaryBackgroundColor = "#F0EBE0"
+textColor = "#2E2A26"
+font = "sans-serif"
+
+# 侧边栏用略深的宣纸色，与主区形成柔和层次
+[theme.sidebar]
+backgroundColor = "#F4F0E7"
+secondaryBackgroundColor = "#EAE4D7"
+primaryColor = "#4A6B5B"
+textColor = "#2E2A26"
+
+[client]
+showErrorDetails = "full"
