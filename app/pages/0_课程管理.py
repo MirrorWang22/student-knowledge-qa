@@ -23,7 +23,7 @@ st.divider()
 courses = db.list_courses()
 
 # ---- 新建课程 ----
-with st.expander("➕ 新建课程", expanded=False):
+with st.expander("新建课程", expanded=False):
     with st.form("new_course_form", clear_on_submit=True):
         nc1, nc2 = st.columns([2, 1])
         name = nc1.text_input("课程名称", placeholder="例如：数据结构与算法")
@@ -51,7 +51,7 @@ else:
         is_default = c["course_id"] == db.DEFAULT_COURSE_ID
         is_current = c["course_id"] == current_course_id()
         doc_count = db.course_doc_count(c["course_id"])
-        with st.container(border=True):
+        with st.container(border=True, key=f"course_card_{c['course_id']}"):
             bar, body = st.columns([0.02, 1])
             bar.markdown(
                 f"<div style='background:{c['color']};height:64px;border-radius:4px'></div>",

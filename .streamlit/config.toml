@@ -1,17 +1,19 @@
-# 典雅书卷风主题：米白底 + 墨绿主色 + 墨褐字
+# 配色取自「某学校招生报到数据看板」模板
 [theme]
-primaryColor = "#4A6B5B"
-backgroundColor = "#FBF9F4"
-secondaryBackgroundColor = "#F0EBE0"
-textColor = "#2E2A26"
+base = "light"
+primaryColor = "#277DD2"
+backgroundColor = "#F5F6F7"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#303133"
 font = "sans-serif"
 
-# 侧边栏用略深的宣纸色，与主区形成柔和层次
 [theme.sidebar]
-backgroundColor = "#F4F0E7"
-secondaryBackgroundColor = "#EAE4D7"
-primaryColor = "#4A6B5B"
-textColor = "#2E2A26"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EAF3FC"
+primaryColor = "#277DD2"
+textColor = "#303133"
 
 [client]
 showErrorDetails = "full"
+# 隐藏右上角开发者菜单（三点）
+toolbarMode = "viewer"

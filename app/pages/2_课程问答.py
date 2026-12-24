@@ -70,7 +70,7 @@ for m in st.session_state.messages:
                     st.success("已收藏到错题库")
                     st.rerun()
             if m.get("feedback_done"):
-                st.caption("✓ 感谢反馈")
+                st.caption("感谢反馈")
 
 # ---- 快捷提问 ----
 # 快捷按钮不直接回答，而是把问题暂存为 pending，交给下方统一入口处理，
@@ -160,7 +160,7 @@ if last and last["role"] == "assistant" and not last.get("feedback_done"):
 # ---- 侧边控制 ----
 with st.sidebar:
     st.divider()
-    if st.button("🧹 清空对话"):
+    if st.button("清空对话"):
         st.session_state.messages = []
         st.session_state.last_log_id = None
         st.session_state.pending_query = None

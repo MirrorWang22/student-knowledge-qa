@@ -14,7 +14,7 @@ import config
 
 DEFAULT_COURSE_ID = "default"
 # 课程标识色候选（十六进制）
-COURSE_COLORS = ["#4F8EF7", "#16B8A6", "#F5A623", "#E8604C", "#8B6FE0", "#3FB27F"]
+COURSE_COLORS = ["#277DD2", "#00CED1", "#E2BD84", "#D96F66", "#7A90E0", "#3BA272"]
 
 
 @contextmanager
@@ -43,7 +43,7 @@ def init_db():
             course_id TEXT PRIMARY KEY,
             name TEXT NOT NULL,
             term TEXT DEFAULT '',
-            color TEXT DEFAULT '#4F8EF7',
+            color TEXT DEFAULT '#277DD2',
             created_at REAL NOT NULL
         );
         CREATE TABLE IF NOT EXISTS users(
@@ -357,8 +357,10 @@ def dashboard_stats(days: int = 30, course_id: str | None = None) -> dict:
         key = normalize_query(lg["raw_query"])
         if key in gap_groups:
             gap_groups[key]["count"] += 1
+            if lg["ts"] > gap_groups[key]["ts"]:
+                gap_groups[key]["ts"] = lg["ts"]
         else:
-            gap_groups[key] = {"display": lg["raw_query"], "count": 1}
+            gap_groups[key] = {"display": lg["raw_query"], "count": 1, "ts": lg["ts"]}
     gap_list = sorted(gap_groups.values(), key=lambda x: -x["count"])[:10]
 
     # 知识点薄弱分布：按 sources 里的 heading/tag 聚合

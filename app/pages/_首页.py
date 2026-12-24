@@ -9,16 +9,15 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import streamlit as st
-from auth import current_user, render_login_form
+from auth import current_user, render_login_modal
 
 u = current_user()
 
-st.title("学生知识问答系统")
 if not u:
-    st.markdown("### 请先登录")
-    st.caption("选择身份，输入工号/学号与姓名。首次登录自动建档，无需验证码。")
-    render_login_form()
+    render_login_modal()
     st.stop()
+
+st.title("学生知识问答系统")
 
 if u["role"] == "teacher":
     st.markdown(f"欢迎，**{u['name']}** 老师。基于课程资料（RAG）的答疑 + 学情系统：")

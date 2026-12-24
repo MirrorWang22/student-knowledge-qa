@@ -181,5 +181,5 @@ if "pending" in st.session_state:
                 st.caption(f"出处：{c['doc_name']} {c['locator']}")
 
         st.divider()
-        if st.button("✓ 确认入库", type="primary"):
+        if st.button("确认入库", type="primary"):
             _do_ingest()
