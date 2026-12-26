@@ -2,6 +2,8 @@
 """Streamlit 共享：按课程隔离的向量库与问答引擎缓存、全局课程选择器。"""
 from __future__ import annotations
 
+from collections import Counter
+
 import streamlit as st
 
 from modules.store import VectorStore
@@ -59,21 +61,25 @@ def course_selector() -> str:
     if not courses:
         return "default"
     ids = [c["course_id"] for c in courses]
-    labels = {c["course_id"]: f"{c['name']}（{c['term']}）" if c["term"] else c["name"]
-              for c in courses}
+    # 同名课程在下拉框中附上学期，普通课程只显示名称。
+    counts = Counter(c["name"] for c in courses)
+    labels = {}
+    for c in courses:
+        label = c["name"]
+        if counts[label] > 1:
+            label += "（" + (c["term"] or "未设置") + "）"
+        labels[c["course_id"]] = label
     cur = current_course_id()
     if cur not in ids:
         cur = ids[0]
-    idx = ids.index(cur)
     # 关键：selectbox 用独立 key "_course_select"，避免占用 current_course_id。
     # 否则课程管理页对 current_course_id 的直接赋值会抛
-    # StreamlitWidgetAlreadyInstantiatedError。每次 rerun 用 index 把 widget
+    # StreamlitWidgetAlreadyInstantiatedError。每次 rerun 把 widget
     # 显示同步回 current_course_id（支持页面里新建/切换/删除课程后刷新）。
-    st.session_state["_course_select"] = ids[idx]
+    st.session_state["_course_select"] = cur
     selected = st.selectbox(
         "当前课程",
         ids,
-        index=idx,
         format_func=lambda x: labels.get(x, x),
         key="_course_select",
         on_change=_sync_course_from_widget,

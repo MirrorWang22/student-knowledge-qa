@@ -109,6 +109,17 @@ def list_courses() -> list[dict]:
     return [dict(r) for r in rows]
 
 
+def courses_with_stats() -> list[dict]:
+    """一次查询课程列表及已入库资料统计，保留没有资料的课程。"""
+    with conn() as c:
+        rows = c.execute("""
+            SELECT c.*, COUNT(d.doc_id) AS doc_count, MAX(d.uploaded_at) AS last_upload
+            FROM courses c LEFT JOIN documents d ON c.course_id = d.course_id
+            GROUP BY c.course_id ORDER BY c.created_at
+        """).fetchall()
+    return [dict(row) for row in rows]
+
+
 def get_course(course_id: str) -> dict | None:
     with conn() as c:
         r = c.execute("SELECT * FROM courses WHERE course_id=?", (course_id,)).fetchone()

@@ -19,6 +19,7 @@ import pandas as pd
 from common import current_course_id
 from auth import require_role
 from modules import database as db
+from teacher_ui import heading
 
 require_role("teacher")
 
@@ -27,8 +28,7 @@ DONUT_COLORS = ["#277DD2", "#D96F66", "#00CED1", "#E2BD84",
                 "#7A90E0", "#3BA272", "#2BE7FF", "#0A8ADA"]
 
 # ---------- 标题 ----------
-st.markdown("## 学情分析")
-st.caption("基于学生提问与 RAG 知识库命中情况，复盘高频问题、薄弱知识点与资料缺口")
+heading("学情分析", "基于学生提问与 RAG 知识库命中情况，复盘高频问题、薄弱知识点与资料缺口")
 
 # ---------- 筛选条 ----------
 courses = db.list_courses()

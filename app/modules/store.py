@@ -78,7 +78,10 @@ class VectorStore:
         self.chunks = chunks
         texts = [c["text"] for c in chunks]
         if not texts:
+            # 删除最后一份资料后，同步清空磁盘索引，防止重载时又读回旧分块。
             self.matrix = None
+            self.vectorizer = None
+            self.save()
             return 0
         if config.is_online() and config.EMBED_API_KEY:
             try:

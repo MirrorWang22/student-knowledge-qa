@@ -12,7 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import streamlit as st
-from common import ensure_db
+from common import course_selector, ensure_db
 from auth import current_user, logout, nav_pages, ROLE_LABEL
 from theme import apply_theme
 
@@ -42,6 +42,9 @@ if u:
             '<div class="brand-block"><div class="brand-logo"></div>课程问答助手</div>',
             unsafe_allow_html=True,
         )
+        if u["role"] == "teacher" and pg.title in ("课程管理", "上传建库"):
+            with st.container(key="course_scope"):
+                course_selector()
         for page in pages:
             with st.container(key="active_page" if page == pg else None):
                 st.page_link(page, use_container_width=True)
