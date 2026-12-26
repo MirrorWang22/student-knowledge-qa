@@ -42,7 +42,7 @@ if u:
             '<div class="brand-block"><div class="brand-logo"></div>课程问答助手</div>',
             unsafe_allow_html=True,
         )
-        if u["role"] == "teacher" and pg.title in ("课程管理", "上传建库"):
+        if u["role"] == "student" or (u["role"] == "teacher" and pg.title in ("课程管理", "上传建库")):
             with st.container(key="course_scope"):
                 course_selector()
         for page in pages:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,99 +13,96 @@ import streamlit as st
 from common import get_store, get_engine, current_course_id
 from auth import require_role
 from modules import database as db
+from student_ui import render_answer, student_heading
 
-_u = require_role("student")
-_student_id = _u["user_id"]
+_student_id = require_role("student")["user_id"]
 
 _course_id = current_course_id()
-_course = db.get_course(_course_id)
 
-st.markdown("## 课程问答")
-if _course:
-    st.markdown(f"当前课程：**{_course['name']}**" + (f" · {_course['term']}" if _course["term"] else ""))
-st.caption("基于老师上传的资料回答。回答会标注出处，并尽量给你思路而不是直接答案。")
-st.divider()
 
-# 切换课程时清空对话，避免跨课程上下文串味
-if st.session_state.get("chat_course_id") != _course_id:
-    st.session_state["messages"] = []
-    st.session_state["last_log_id"] = None
-    st.session_state["chat_course_id"] = _course_id
+def clear_chat():
+    st.session_state.messages = []
+    st.session_state.last_log_id = None
+    st.session_state.pending_query = None
 
-engine = get_engine(_course_id)
+
+def feedback(message, choice):
+    db.set_feedback(message["log_id"], choice)
+    message["feedback_done"] = True
+
+
+def render_actions(message, latest, saved):
+    log_id = message["log_id"]
+    with st.container(key=f"qa_actions_{log_id}", horizontal=True,
+                      vertical_alignment="center", horizontal_alignment="right"):
+        if latest and not message.get("feedback_done"):
+            st.html('<span class="feedback-label">这条回答帮到你了吗？</span>', width="content")
+            for choice, icon in (("有帮助", ":material/thumb_up:"),
+                                 ("没帮助", ":material/thumb_down:"), ("资料里没有", None)):
+                st.button(choice, key=f"feedback_{log_id}_{choice}", icon=icon,
+                          on_click=feedback, args=(message, choice))
+        elif message.get("feedback_done"):
+            st.html('<span class="feedback-label">感谢反馈</span>', width="content")
+        if message.get("question"):
+            collected = message["question"] in saved
+            st.button("已收藏到错题库" if collected else "收藏到错题库",
+                      icon=":material/bookmark_added:" if collected else ":material/bookmark_border:",
+                      key=f"fav_{log_id}", disabled=collected, on_click=db.add_favorite,
+                      args=(_student_id, _course_id, message["question"], message["content"],
+                            message.get("sources", [])))
+
+
+def render_message(message, latest, saved):
+    if message["role"] == "user":
+        st.html(f'<div class="student-question"><span>{escape(message["content"])}</span>'
+                '<i aria-hidden="true"></i></div>')
+        return
+    st.html('<div class="student-assistant"><span class="brand-logo"></span>课程问答助手</div>')
+    with st.container(key=f"qa_answer_{message['log_id']}"):
+        render_answer(message["content"], message.get("sources", []), expanded=latest)
+        render_actions(message, latest, saved)
+
+
+if st.session_state.get("chat_course_id") != _course_id or "messages" not in st.session_state:
+    clear_chat()
+    st.session_state.chat_course_id = _course_id
+
+student_heading("课程问答", "回答依据当前课程的教学资料生成。展开出处，可以核对原文。", clear=clear_chat)
 store = get_store(_course_id)
-
 if not store.chunks:
-    st.warning("这门课的知识库还是空的。请先让老师在「上传建库」为该课上传资料。")
+    st.info("这门课还没有教学资料。请切换课程，或请老师先上传资料。")
     st.stop()
 
-# ---- 初始化对话 ----
-if "messages" not in st.session_state:
-    st.session_state.messages = []
-if "last_log_id" not in st.session_state:
-    st.session_state.last_log_id = None
+engine = get_engine(_course_id)
+messages = st.session_state.messages
+# Streamlit 用固定高度启用原生滚动；桌面样式让历史区占满页头和输入框之间的空间。
+with st.container(key="qa_conversation", height=620, border=True, autoscroll=True):
+    if messages:
+        saved = {f["question"] for f in db.list_favorites(_student_id, _course_id)}
+        for idx, message in enumerate(messages):
+            render_message(message, idx == len(messages) - 1, saved)
+    else:
+        with st.container(key="qa_examples"):
+            st.html('<div class="student-assistant"><span class="brand-logo"></span>课程问答助手</div>')
+            st.markdown("你想了解这门课的哪些内容？可以直接输入问题，也可以试试下面的提问。")
+            quick = ["这门课主要讲什么？", "什么是树的遍历？", "快速排序的复杂度是多少？"]
+            for col, question in zip(st.columns(len(quick)), quick):
+                if col.button(question, width="stretch"):
+                    st.session_state.pending_query = question
 
-# 显示历史
-for m in st.session_state.messages:
-    with st.chat_message(m["role"]):
-        if m["role"] == "user":
-            st.markdown(m["content"])
-        else:
-            st.markdown(m["content"])
-            if m.get("sources"):
-                with st.expander(f"出处（{len(m['sources'])} 条）"):
-                    for s in m["sources"]:
-                        st.markdown(f"- **{s['doc_name']}** · {s['locator']} · {s['heading'] or '正文'}")
-                        st.caption(s["text"][:160] + "…")
-            # 收藏到错题库（学生）
-            fav_col, _ = st.columns([1, 3])
-            if m.get("favorited"):
-                fav_col.caption("已收藏到错题库")
-            elif m.get("question"):
-                if fav_col.button("收藏", key=f"fav_{m.get('log_id')}"):
-                    db.add_favorite(
-                        _student_id, _course_id,
-                        m["question"], m["content"], m.get("sources", []),
-                    )
-                    m["favorited"] = True
-                    st.success("已收藏到错题库")
-                    st.rerun()
-            if m.get("feedback_done"):
-                st.caption("感谢反馈")
+with st.container(key="qa_composer"):
+    query = st.chat_input("输入你的问题…", key=f"ask_{_course_id}")
+    st.html('<span class="send-hint">按 Enter 发送，Shift + Enter 换行</span>')
 
-# ---- 快捷提问 ----
-# 快捷按钮不直接回答，而是把问题暂存为 pending，交给下方统一入口处理，
-# 避免"问题发出去了却没人回答"的假死现象。
-if "pending_query" not in st.session_state:
-    st.session_state.pending_query = None
-
-if not st.session_state.messages:
-    st.markdown("**试试问：**")
-    quick = ["这门课主要讲什么？", "什么是树的遍历？", "快速排序的复杂度是多少？"]
-    qs = st.columns(len(quick))
-    for i, q in enumerate(quick):
-        if qs[i].button(q, use_container_width=True):
-            st.session_state.pending_query = q
-            st.rerun()
-
-# ---- 输入框 ----
-query = st.chat_input("输入你的问题…")
-# 输入框优先；否则取快捷按钮暂存的问题
-if query:
-    st.session_state.pending_query = None
-    active_query = query
-else:
-    active_query = st.session_state.pending_query
-
+active_query = (query or st.session_state.pending_query or "").strip()
 if active_query:
     st.session_state.pending_query = None
     query = active_query
-    st.session_state.messages.append({"role": "user", "content": query})
 
     history = [
-        {"query": st.session_state.messages[i]["content"],
-         "answer": st.session_state.messages[i+1]["content"]}
-        for i in range(0, len(st.session_state.messages) - 1, 2)
+        {"query": messages[i]["content"],
+         "answer": messages[i+1]["content"]}
+        for i in range(0, len(messages), 2)
     ]
 
     with st.spinner("正在检索课程资料并作答…"):
@@ -132,37 +130,7 @@ if active_query:
         "rejected": result.rejected,
         "log_id": log_id,
         "question": query,
-        "favorited": False,
         "feedback_done": False,
     }
-    st.session_state.messages.append(msg)
+    messages.extend([{"role": "user", "content": query}, msg])
     st.rerun()
-
-# ---- 反馈区（针对最后一条回答）----
-last = st.session_state.messages[-1] if st.session_state.messages else None
-if last and last["role"] == "assistant" and not last.get("feedback_done"):
-    st.divider()
-    st.markdown("**这条回答帮到你了吗？**（你的反馈会帮助老师改进课程资料和回答质量）")
-    fb = st.columns([1, 1, 1, 3])
-    if fb[0].button("有帮助", use_container_width=True):
-        db.set_feedback(last["log_id"], "有帮助")
-        st.session_state.messages[-1]["feedback_done"] = True
-        st.rerun()
-    if fb[1].button("没帮助", use_container_width=True):
-        db.set_feedback(last["log_id"], "没帮助")
-        st.session_state.messages[-1]["feedback_done"] = True
-        st.rerun()
-    if fb[2].button("资料里没有", use_container_width=True):
-        db.set_feedback(last["log_id"], "资料里没有")
-        st.session_state.messages[-1]["feedback_done"] = True
-        st.rerun()
-
-# ---- 侧边控制 ----
-with st.sidebar:
-    st.divider()
-    if st.button("清空对话"):
-        st.session_state.messages = []
-        st.session_state.last_log_id = None
-        st.session_state.pending_query = None
-        st.rerun()
-    st.caption(f"知识库：{len(store.chunks)} 块")

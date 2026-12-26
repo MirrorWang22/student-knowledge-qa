@@ -114,5 +114,6 @@ def logout():
     for k in list(st.session_state.keys()):
         if k in ("user_id", "messages", "last_log_id", "chat_course_id",
                  "current_course_id", "pending", "pending_query", "deleted_idx", "confirm_del",
-                 "_just_logged_in", "_course_select", "course_uploads", "_flash", "course_error"):
+                 "_just_logged_in", "_course_select", "course_uploads", "_flash", "course_error",
+                 "review_open", "review_scope"):
             st.session_state.pop(k, None)
