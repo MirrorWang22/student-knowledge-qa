@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学生知识问答系统 · 产品文档</title>
+<style>
+  :root{
+    --bg:#f1f5f9; --paper:#ffffff; --ink:#1e293b; --ink2:#475569; --muted:#94a3b8;
+    --line:#e2e8f0; --line2:#cbd5e1; --brand:#2563eb; --brand-soft:#eff6ff;
+    --teal:#0d9488; --teal-soft:#f0fdfa; --amber:#d97706; --amber-soft:#fffbeb;
+    --rose:#e11d48; --rose-soft:#fff1f2; --violet:#7c3aed; --violet-soft:#f5f3ff;
+    --green:#16a34a; --green-soft:#f0fdf4; --sidebar:#0f172a; --sidebar-ink:#cbd5e1;
+    --radius:10px; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);line-height:1.75;font-size:15px;-webkit-font-smoothing:antialiased}
+  .layout{display:flex;min-height:100vh}
+
+  /* Sidebar */
+  .side{width:262px;flex:none;background:var(--sidebar);color:var(--sidebar-ink);position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 0}
+  .side-brand{padding:0 24px 22px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:18px}
+  .side-brand .logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3b82f6,#0ea5e9);display:flex;align-items:center;justify-content:center;font-size:19px;margin-bottom:12px}
+  .side-brand h1{color:#fff;font-size:16px;font-weight:600;letter-spacing:.3px}
+  .side-brand p{font-size:12px;color:#64748b;margin-top:4px}
+  .nav-sec{padding:0 14px;margin-bottom:6px}
+  .nav-sec .lbl{font-size:11px;letter-spacing:1.2px;color:#475569;text-transform:uppercase;padding:14px 10px 8px;font-weight:600}
+  .nav-sec a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:8px;color:#94a3b8;text-decoration:none;font-size:13.5px;margin-bottom:2px;transition:.15s}
+  .nav-sec a:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+  .nav-sec a.active{background:var(--brand);color:#fff}
+  .nav-sec a .num{font-family:var(--mono);font-size:11px;opacity:.7;width:16px}
+  .side-foot{padding:18px 24px 0;margin-top:14px;border-top:1px solid rgba(255,255,255,.08);font-size:11px;color:#475569;line-height:1.7}
+
+  /* Main */
+  .main{flex:1;min-width:0;padding:0 0 80px}
+  .topbar{background:var(--paper);border-bottom:1px solid var(--line);padding:18px 48px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:20}
+  .topbar .crumb{font-size:12.5px;color:var(--muted)}
+  .topbar .crumb b{color:var(--ink2);font-weight:500}
+  .topbar .ver{font-size:11.5px;color:var(--muted);font-family:var(--mono);border:1px solid var(--line);padding:4px 10px;border-radius:20px}
+  .wrap{max-width:960px;margin:0 auto;padding:0 48px}
+
+  /* Doc header */
+  .doc-head{padding:52px 0 30px;border-bottom:1px solid var(--line)}
+  .doc-head .tag{display:inline-block;font-size:11px;font-weight:600;letter-spacing:1px;color:var(--brand);background:var(--brand-soft);padding:5px 11px;border-radius:20px;margin-bottom:16px}
+  .doc-head h2{font-size:34px;font-weight:700;letter-spacing:-.5px;line-height:1.3;color:#0f172a}
+  .doc-head .sub{font-size:16px;color:var(--ink2);margin-top:12px;max-width:720px}
+  .meta-row{display:flex;gap:28px;margin-top:24px;flex-wrap:wrap}
+  .meta-row div{font-size:12.5px;color:var(--muted)}
+  .meta-row div b{display:block;color:var(--ink2);font-weight:500;margin-top:2px}
+
+  section.doc{padding:44px 0 8px;scroll-margin-top:70px;border-bottom:1px solid var(--line)}
+  section.doc:last-child{border-bottom:none}
+  .s-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:28px}
+  .s-head .idx{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--brand);background:var(--brand-soft);width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none}
+  .s-head h3{font-size:25px;font-weight:700;color:#0f172a;letter-spacing:-.3px;line-height:1.35}
+  .s-head .en{font-size:12px;color:var(--muted);font-family:var(--mono);letter-spacing:.5px;margin-top:2px}
+
+  h4{font-size:17px;font-weight:650;color:#0f172a;margin:32px 0 14px;padding-left:12px;border-left:3px solid var(--brand)}
+  h5{font-size:14.5px;font-weight:600;color:var(--ink);margin:22px 0 10px}
+  p{margin:10px 0;color:var(--ink2)}
+  .lead{font-size:15px;color:var(--ink2);background:var(--brand-soft);border-left:3px solid var(--brand);padding:14px 18px;border-radius:0 8px 8px 0;margin:16px 0 24px}
+  ul,ol{margin:10px 0 10px 22px;color:var(--ink2)}
+  li{margin:6px 0}
+  strong{color:var(--ink);font-weight:600}
+  code{font-family:var(--mono);font-size:12.5px;background:#f1f5f9;padding:2px 6px;border-radius:5px;color:#0f172a}
+  .hl{background:linear-gradient(transparent 60%,#fde68a 60%);padding:0 2px}
+
+  /* Cards & grids */
+  .grid{display:grid;gap:16px;margin:18px 0}
+  .g2{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(3,1fr)}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .card h5{margin-top:0}
+  .card .ic{font-size:20px;margin-bottom:8px}
+  .persona{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .persona .top{padding:16px 18px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--line)}
+  .persona .av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+  .persona .top b{font-size:15px;display:block;color:var(--ink)}
+  .persona .top span{font-size:12px;color:var(--muted)}
+  .persona .body{padding:14px 18px;font-size:13px;color:var(--ink2)}
+  .persona .body .row{display:flex;gap:8px;margin:7px 0}
+  .persona .body .row b{color:var(--ink);flex:none;width:52px;font-weight:600}
+
+  /* tables */
+  .tbl-wrap{overflow-x:auto;margin:18px 0;border:1px solid var(--line);border-radius:var(--radius)}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:var(--paper)}
+  th{background:#f8fafc;text-align:left;padding:11px 14px;font-weight:600;color:var(--ink);border-bottom:1px solid var(--line);white-space:nowrap;font-size:12.5px}
+  td{padding:11px 14px;border-bottom:1px solid var(--line);color:var(--ink2);vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--ink)}
+
+  /* badges */
+  .b{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:20px;white-space:nowrap}
+  .b-p0{background:#fee2e2;color:#b91c1c}
+  .b-p1{background:#fef3c7;color:#a16207}
+  .b-p2{background:#e0f2fe;color:#0369a1}
+  .b-blue{background:var(--brand-soft);color:var(--brand)}
+  .b-teal{background:var(--teal-soft);color:var(--teal)}
+  .b-rose{background:var(--rose-soft);color:var(--rose)}
+  .b-green{background:var(--green-soft);color:var(--green)}
+  .b-gray{background:#f1f5f9;color:#64748b}
+  .b-violet{background:var(--violet-soft);color:var(--violet)}
+
+  /* callouts */
+  .note{border-radius:8px;padding:14px 18px;margin:16px 0;font-size:13.5px;display:flex;gap:12px}
+  .note .ni{font-weight:700;flex:none}
+  .note.warn{background:var(--amber-soft);border:1px solid #fde68a;color:#92400e}
+  .note.tip{background:var(--teal-soft);border:1px solid #99f6e4;color:#115e59}
+  .note.danger{background:var(--rose-soft);border:1px solid #fecdd3;color:#9f1239}
+  .note.info{background:var(--brand-soft);border:1px solid #bfdbfe;color:#1e40af}
+
+  /* pain points */
+  .pain{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--rose);border-radius:0 8px 8px 0;padding:14px 18px;margin:12px 0}
+  .pain b{color:var(--rose);font-size:12px;letter-spacing:.5px}
+  .pain p{margin:4px 0 0;font-size:13.5px}
+
+  /* KANO */
+  .kano{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:18px 0;font-size:13px}
+  .kano>div{padding:14px 16px;border-bottom:1px solid var(--line)}
+  .kano>div:nth-child(odd){border-right:1px solid var(--line)}
+  .kano .kh{font-weight:600;font-size:12px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .kano ul{margin:0 0 0 16px;font-size:12.5px}
+
+  /* flow diagrams */
+  .flow{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin:20px 0;overflow-x:auto}
+  .flow-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}
+  .flow-desc{font-size:12px;color:var(--muted);margin-bottom:18px}
+  .flow svg{display:block;min-width:640px;width:100%;height:auto}
+  .fnode{fill:#fff;stroke:var(--line2);stroke-width:1}
+  .fnode.blue{fill:var(--brand-soft);stroke:#93c5fd}
+  .fnode.teal{fill:var(--teal-soft);stroke:#5eead4}
+  .fnode.amber{fill:var(--amber-soft);stroke:#fcd34d}
+  .fnode.violet{fill:var(--violet-soft);stroke:#c4b5fd}
+  .fnode.rose{fill:var(--rose-soft);stroke:#fda4af}
+  .ftxt{font-family:inherit;font-size:12px;fill:var(--ink);font-weight:500}
+  .ftxt.sm{font-size:10.5px;fill:var(--ink2);font-weight:400}
+  .flabel{font-family:inherit;font-size:10.5px;fill:var(--muted)}
+  .fedge{stroke:var(--line2);stroke-width:1.5;fill:none}
+
+  /* Prototype */
+  .proto{background:#f8fafc;border:1px solid var(--line);border-radius:var(--radius);margin:20px 0;overflow:hidden}
+  .proto-bar{background:#f1f5f9;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;align-items:center;gap:10px}
+  .proto-bar .dots{display:flex;gap:5px}
+  .proto-bar .dots i{width:9px;height:9px;border-radius:50%;background:#cbd5e1;display:block}
+  .proto-bar .ttl{font-size:12px;color:var(--ink2);font-weight:600;margin-left:6px}
+  .proto-bar .pill{margin-left:auto;font-size:10.5px;color:var(--muted);font-family:var(--mono)}
+  .proto-body{padding:22px;background:#fff}
+  .proto-grid{display:grid;grid-template-columns:1.25fr .9fr;gap:22px;align-items:start}
+  @media(max-width:900px){.proto-grid{grid-template-columns:1fr}}
+
+  /* Teacher dashboard mock */
+  .dash-mini{font-size:12px;color:var(--ink)}
+  .dash-mini .dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .dash-mini .dh b{font-size:15px}
+  .dash-mini .dh span{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:3px 8px;border-radius:6px}
+  .mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .mcard{background:#f8fafc;border-radius:8px;padding:10px}
+  .mcard .l{font-size:10.5px;color:var(--muted)}
+  .mcard .n{font-size:19px;font-weight:700;color:var(--ink);line-height:1.3}
+  .pcard{border:1px solid var(--line);border-radius:9px;padding:13px;margin-bottom:10px}
+  .pcard .pt{font-weight:600;font-size:12px;margin-bottom:9px}
+  .mc-bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:11px}
+  .mc-bar .r{width:17px;height:17px;border-radius:50%;background:#eff6ff;color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex:none}
+  .mc-bar .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-bar .ct{color:var(--muted);font-size:10.5px}
+  .track{height:4px;background:#f1f5f9;border-radius:3px;margin-top:3px;overflow:hidden}
+  .track i{display:block;height:100%;background:var(--brand);border-radius:3px}
+  .track.g i{background:var(--amber)}
+  .gaprow{font-size:11px;padding:7px 0;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center}
+  .gaprow .tag{background:var(--amber-soft);color:#b45309;font-size:9.5px;padding:2px 6px;border-radius:5px;flex:none}
+  .gaprow .btn{border:1px solid var(--line);border-radius:5px;padding:2px 8px;font-size:10px;color:var(--brand);white-space:nowrap}
+
+  /* Student chat mock */
+  .chat-mini{font-size:12px;color:var(--ink)}
+  .chat-mini .ch{display:flex;justify-content:space-between;align-items:center;padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  .chat-mini .ch b{font-size:14px}
+  .chat-mini .ch span{font-size:11px;color:var(--muted)}
+  .bubble{background:#eff6ff;border-radius:10px 10px 10px 2px;padding:9px 13px;margin-left:auto;width:fit-content;max-width:85%;margin-bottom:14px}
+  .answer{border:1px solid var(--line);border-radius:10px;padding:14px}
+  .answer .ah{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .answer .av{width:24px;height:24px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700}
+  .answer .ah span{font-size:10.5px;color:var(--muted)}
+  .answer p{font-size:11.5px;margin:6px 0;color:var(--ink2)}
+  .answer .src{background:#f8fafc;border-radius:6px;padding:7px 10px;font-size:10.5px;color:var(--ink2);margin:9px 0}
+  .answer .src b{color:var(--brand)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin:9px 0}
+  .chips span{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:3px 9px;color:var(--ink2)}
+  .fb{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:9px;font-size:10.5px;color:var(--muted);flex-wrap:wrap}
+  .fb button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:3px 8px;font-size:10px;color:var(--ink2);cursor:pointer}
+  .fb button:hover{border-color:var(--brand);color:var(--brand)}
+  .inputrow{display:flex;gap:8px;margin-top:14px}
+  .inputrow .in{flex:1;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font-size:11.5px;color:var(--muted)}
+  .inputrow .sd{background:var(--brand);color:#fff;border-radius:8px;padding:9px 16px;font-size:11.5px;font-weight:600}
+
+  /* spec notes beside proto */
+  .pnote{font-size:12.5px}
+  .pnote .pn-t{font-weight:600;color:var(--ink);margin-bottom:8px;display:flex;align-items:center;gap:7px}
+  .pnote .pn-t .d{width:7px;height:7px;border-radius:50%;background:var(--brand)}
+  .pnote.teal .pn-t .d{background:var(--teal)}
+  .pnote ul{margin:0 0 14px 16px;font-size:12.5px}
+  .pnote li{margin:5px 0}
+
+  /* requirement table special */
+  .req-id{font-family:var(--mono);font-size:11px;color:var(--violet);font-weight:600}
+  .ver-cell{white-space:nowrap}
+
+  /* architecture */
+  .arch{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin:18px 0}
+  .arch svg{width:100%;height:auto;display:block;min-width:600px}
+  .arch-wrap{overflow-x:auto}
+
+  /* metrics */
+  .metric{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;text-align:center}
+  .metric .mv{font-size:26px;font-weight:700;color:var(--brand)}
+  .metric .ml{font-size:12px;color:var(--muted);margin-top:4px}
+
+  /* footer */
+  .doc-foot{margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+
+  @media print{.side,.topbar{display:none}.main{padding:0}.wrap{max-width:none;padding:0}section.doc{page-break-before:auto}}
+  @media(max-width:760px){.side{display:none}.wrap,.topbar{padding-left:20px;padding-right:20px}.g2,.g3,.g4{grid-template-columns:1fr}.doc-head h2{font-size:27px}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="side">
+    <div class="side-brand">
+      <div class="logo">知</div>
+      <h1>学生知识问答系统</h1>
+      <p>产品经理视角 · 从 0 到 1 文档集</p>
+    </div>
+    <nav>
+      <div class="nav-sec">
+        <div class="lbl">产品文档</div>
+        <a href="#overview" class="active"><span class="num">00</span> 文档总览</a>
+        <a href="#research"><span class="num">01</span> 用户调研报告</a>
+        <a href="#prd"><span class="num">02</span> 产品需求文档 PRD</a>
+        <a href="#flow"><span class="num">03</span> 业务流程图</a>
+        <a href="#proto"><span class="num">04</span> 原型 + 说明文档</a>
+        <a href="#rag"><span class="num">05</span> RAG 产品需求说明</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      版本 v1.0 · 可运行原型<br>
+      规模约束：单班级 / 多课程 / 无 GPU<br>
+      更新于 2026-12-20 · 按真实实现修订
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <div class="topbar">
+      <div class="crumb">产品文档 / <b id="crumb">文档总览</b></div>
+      <div class="ver">v1.0 · 可运行原型</div>
+    </div>
+    <div class="wrap">
+
+      <!-- OVERVIEW -->
+      <section class="doc" id="overview">
+        <div class="doc-head">
+          <span class="tag">PRODUCT DOCUMENT SET</span>
+          <h2>学生知识问答系统<br>产品文档集</h2>
+          <p class="sub">基于 RAG 的课程知识库问答产品。教师上传教学资料构建知识库，学生基于知识库提问并获得带出处的引导式回答；系统把每一次问答沉淀为学情数据，反向驱动教学。<strong>本文档已按真实落地的可运行原型修订（v1.0），功能状态与代码一致。</strong></p>
+          <div class="meta-row">
+            <div>文档版本<b>v1.0（可运行原型）</b></div>
+            <div>项目范围<b>单班级 · 多课程</b></div>
+            <div>核心约束<b>无 GPU · 双模式（离线免 Key）</b></div>
+            <div>文档数量<b>5 份</b></div>
+          </div>
+        </div>
+
+        <h4>本文件包含什么</h4>
+        <div class="grid g2">
+          <div class="card"><div class="ic">🔍</div><h5>01 用户调研报告</h5><p style="font-size:13px;margin:0">调研方法、两类用户画像、痛点分析、竞品三层市场、KANO 需求优先级、机会点结论，并对照原型落地情况。</p></div>
+          <div class="card"><div class="ic">📋</div><h5>02 产品需求文档 PRD</h5><p style="font-size:13px;margin:0">产品定位与目标、用户场景、功能需求清单（标注已实现/规划）、用户故事、非功能需求、版本规划、成功指标。</p></div>
+          <div class="card"><div class="ic">🔀</div><h5>03 业务流程图</h5><p style="font-size:13px;margin:0">全局业务闭环、教师建库流程、学生提问流程、数据回流闭环四张流程图，与真实实现一致。</p></div>
+          <div class="card"><div class="ic">📐</div><h5>04 原型 + 说明文档</h5><p style="font-size:13px;margin:0">登录、课程管理、上传建库、解析预览、看板、问答、错题库等页面的高保真原型，附设计目标、元素说明与设计决策。</p></div>
+          <div class="card" style="grid-column:1/-1"><div class="ic">⚙️</div><h5>05 RAG 产品需求说明</h5><p style="font-size:13px;margin:0">双模式架构、文档解析与切块、混合检索与 RRF 融合、语义向量（bge-m3）+ Rerank、引导式生成、多轮对话、数据埋点、质量指标——与代码实现逐项对齐。</p></div>
+        </div>
+
+        <h4>一句话产品逻辑</h4>
+        <div class="lead">学生提问获得<strong>带出处的引导式回答</strong>，每一次提问都被记录；老师从<strong>高频问题看板</strong>看到学生卡在哪里、资料缺什么，反向补资料或讲评 → 知识库更新 → 回答更准。<strong>问答是学生侧刚需，看板是老师侧刚需，两者靠数据闭环连成一个越用越准的系统。</strong>真实原型在此之上落地了<strong>老师/学生双角色登录、多课程知识隔离、离线/在线双模式</strong>。</div>
+
+        <div class="note info"><span class="ni">阅读提示</span><span>本文档已按<strong>真实可运行原型（v1.0）</strong>修订：功能描述、原型界面、技术选型与代码一致，凡规划中未实现的能力均已明确标注。左侧导航可跳转各章节，第 03、04 章含流程图与原型界面。本文件为自包含单文件，可直接打印或导出 PDF。</span></div>
+      </section>
+
+      <!-- ============ 01 RESEARCH ============ -->
+      <section class="doc" id="research">
+        <div class="s-head"><div class="idx">01</div><div><h3>用户调研报告</h3><div class="en">USER RESEARCH REPORT</div></div></div>
+
+        <h4>1.1 调研背景与目标</h4>
+        <p>大模型能力普及后，"上传资料 + 对话问答"已成为通用能力（ChatPDF、腾讯 ima、NotebookLM 等）。但在<strong>真实教学场景</strong>中，两个核心问题没有被解决：一是学生用通用工具问课程资料，答案<strong>无出处、不可信、还容易直接给作业答案</strong>；二是老师看不到学生<strong>在哪些知识点上反复卡壳</strong>，教学反馈只能靠经验和期末成绩。</p>
+        <p>本次调研目标：</p>
+        <ul>
+          <li>明确学生与老师两类用户的真实痛点与需求强度</li>
+          <li>判断"教师高频问题看板"这一差异化点的价值是否被验证</li>
+          <li>厘清市场空档，确定产品的差异化定位</li>
+          <li>输出需求优先级，指导 MVP 范围</li>
+        </ul>
+
+        <h4>1.2 调研方法</h4>
+        <div class="grid g4">
+          <div class="card"><div class="ic">💬</div><h5>深度访谈</h5><p style="font-size:12.5px;margin:0">学生 8 人、任课教师 4 人，半结构化访谈，聚焦答疑与备课场景。</p></div>
+          <div class="card"><div class="ic">📊</div><h5>问卷</h5><p style="font-size:12.5px;margin:0">面向某班 42 名学生发放，回收 38 份，量化提问频率与工具使用习惯。</p></div>
+          <div class="card"><div class="ic">🔎</div><h5>竞品分析</h5><p style="font-size:12.5px;margin:0">三层市场拆解，覆盖通用工具、教学平台、开发平台。</p></div>
+          <div class="card"><div class="ic">👀</div><h5>场景观察</h5><p style="font-size:12.5px;margin:0">观察课后答疑群与办公时间提问，记录真实问题形态。</p></div>
+        </div>
+        <div class="note warn"><span class="ni">说明</span><span>本报告的定量数据为产品定义阶段的<strong>假设性调研结论</strong>，用于产品设计与方向验证，并非真实统计数据。目前产品已据此落地为可运行原型，正式立项前仍建议用真实访谈与问卷替换，尤其是验证付费意愿与看板使用频率。</span></div>
+
+        <h4>1.3 用户画像</h4>
+        <div class="grid g2">
+          <div class="persona">
+            <div class="top"><div class="av" style="background:#eff6ff">🎓</div><div><b>小林 · 大二学生</b><span>目标：搞懂知识点，别挂科</span></div></div>
+            <div class="body">
+              <div class="row"><b>场景</b><span>课后复习 PPT、做作业卡壳、考前突击</span></div>
+              <div class="row"><b>行为</b><span>先百度/搜题，看不懂再问同学或老师；不好意思在群里问"蠢问题"</span></div>
+              <div class="row"><b>痛点</b><span>搜到的答案对不上老师课件；工具直接给代码/答案，看完还是不会；不敢确认答案对不对</span></div>
+              <div class="row"><b>期望</b><span>答案能告诉我是课件哪一页；给思路而不是直接给结果；问我"听懂了吗"</span></div>
+            </div>
+          </div>
+          <div class="persona">
+            <div class="top"><div class="av" style="background:#f0fdfa">👩‍🏫</div><div><b>王老师 · 任课教师</b><span>目标：讲到位，学生别反复问同样的问题</span></div></div>
+            <div class="body">
+              <div class="row"><b>场景</b><span>课后答疑、备课、期末复盘</span></div>
+              <div class="row"><b>行为</b><span>微信群/办公时间重复回答相同问题；凭印象判断哪里难讲</span></div>
+              <div class="row"><b>痛点</b><span>不知道学生整体卡在哪；重复答疑耗时间；无法判断哪些资料没覆盖到位</span></div>
+              <div class="row"><b>期望</b><span>看到高频问题和薄弱知识点；知道哪些问题资料里根本没有；把共性问题一次性讲清楚</span></div>
+            </div>
+          </div>
+        </div>
+
+        <h4>1.4 用户旅程与痛点</h4>
+        <h5>学生旅程：遇到不懂 → 提问 → 获得答案 → 确认</h5>
+        <div class="pain"><b>痛点 P1 · 答案不可信</b><p>通用工具回答不带课程出处，学生无法判断"对不对、是不是老师想讲的"，最后还是去问老师确认。</p></div>
+        <div class="pain"><b>痛点 P2 · 直接给答案，没学到东西</b><p>搜题类工具直接输出完整代码或结论，学生抄完就过，知识没内化；老师因此倾向于禁止这类工具。</p></div>
+        <div class="pain"><b>痛点 P3 · 不敢问、不会问</b><p>面对空白输入框不知道问什么；害怕在公开群里问基础问题，问题被搁置。</p></div>
+        <h5>老师旅程：答疑 → 观察 → 调整教学</h5>
+        <div class="pain"><b>痛点 T1 · 重复答疑</b><p>同一问题被反复问，老师成为"人肉 FAQ"，时间被碎片化占用。</p></div>
+        <div class="pain"><b>痛点 T2 · 教学盲区不可见</b><p>只能靠印象判断难点，缺乏数据支撑；哪些知识点讲得不够清楚，往往到考试才暴露。</p></div>
+        <div class="pain"><b>痛点 T3 · 资料覆盖盲区</b><p>学生问的问题有些课件根本没讲，老师事后才知道该补什么材料。</p></div>
+
+        <h4>1.5 竞品分析：三层市场</h4>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>层级</th><th>代表产品</th><th>优势</th><th>关键短板</th><th>价格量级</th></tr></thead>
+          <tbody>
+            <tr><td><b>通用文档问答</b></td><td>ChatPDF、AskYourPDF、Humata、NotebookLM、腾讯 ima、有道宝库</td><td>溯源强（段落/句级引用）、多格式、免费额度可用、上手快</td><td><span class="b b-rose">无教师视角</span> 没有会话统计、高频问题聚类、知识点热力；服务"个人读懂文档"，不服务"老师读懂学生"</td><td>免费～$10–20/月</td></tr>
+            <tr><td><b>校级教学平台</b></td><td>超星学习通 AI 助教、雨课堂 AI 工作台、智慧树</td><td>有高频问题汇总、学情画像、预警、知识图谱；覆盖课前课中课后全流程</td><td><span class="b b-rose">重</span> 依赖学校采购、实施周期长、数据不可迁移；单班级无法采用</td><td>数万～百万/校/年</td></tr>
+            <tr><td><b>RAG 开发平台</b></td><td>Dify、RAGFlow、Coze、腾讯云 ADP、百炼</td><td>可自建、灵活；RAGFlow 解析与引用定位强</td><td><span class="b b-rose">无教育逻辑</span> 看板需自己从日志做；Dify 免费版日志仅留 30 天，与看板需求冲突</td><td>免费～$59/月起</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note tip"><span class="ni">结论</span><span><strong>"班级级 + 轻量 + 教师看板"是明显市场空档。</strong>溯源能力已高度商品化（ima、NotebookLM 都做得很好），不应作为核心卖点。真正差异化是<strong>把问答会话变成学情数据</strong>——这是通用工具不屑做、大平台做太重的地方。雨课堂在高校案例中的"高频问题汇总 + 答疑指令卡"验证了看板价值，但只服务采购学校。</span></div>
+
+        <h4>1.6 需求优先级（KANO 模型）</h4>
+        <div class="kano">
+          <div><div class="kh"><span class="b b-rose">基本型</span> 没它不成立 · <span class="b b-green">已实现</span></div><ul><li>上传 PPTX/DOCX/PDF 并成功解析 ✓</li><li>基于资料回答，不乱编（拒答）✓</li><li>答案带来源出处 ✓</li></ul></div>
+          <div><div class="kh"><span class="b b-blue">期望型</span> 越多越满意 · <span class="b b-green">已实现</span></div><ul><li>回答质量（双模式：离线抽取 / 在线大模型）✓</li><li>多轮追问连贯（query rewrite）✓</li><li>解析可预览可修正 ✓</li></ul></div>
+          <div><div class="kh"><span class="b b-violet">兴奋型</span> 惊喜点 · <span class="b b-green">部分已实现</span></div><ul><li><strong>高频问题看板</strong> ✓</li><li><strong>知识库缺口清单（资料里没有的问题）</strong> ✓</li><li>错题库（学生收藏好问题）✓ / 标准答疑卡沉淀（规划）</li></ul></div>
+          <div><div class="kh"><span class="b b-p2">无差异</span> 暂不做</div><ul><li>学习积分、排行榜</li><li>学生个人学情画像</li><li>知识图谱可视化</li></ul></div>
+        </div>
+
+        <h4>1.7 核心洞察与结论</h4>
+        <ol>
+          <li><strong>学生要的不是"答案"，是"搞懂"。</strong>产品设计必须是引导式回答（给思路、给处、让学生自己写），否则会触碰学术诚信红线，被老师一刀切禁用。</li>
+          <li><strong>出处 + 拒答是信任的地基。</strong>答案标"来自课件第 X 页"、检索不到就明说"资料里没找到"——这是教育场景与普通聊天机器人的分水岭。</li>
+          <li><strong>老师侧的价值大于问答本身。</strong>"高频问题 + 资料缺口"让老师知道该补什么、讲什么，形成"越用越准"的正循环，是产品留存的关键。</li>
+          <li><strong>规模约束下走轻量路线。</strong>单班级、无 GPU → 全部模型能力走 API，本地只做解析/切块/检索/日志；不碰本地大模型、不上重型向量库。</li>
+        </ol>
+        <div class="note tip"><span class="ni">落地验证</span><span>以上洞察已在 v1.0 原型中逐条兑现：引导式回答 + 出处 + 拒答构成信任地基；高频问题看板与资料缺口清单分开呈现；轻量登录（工号/学号 + 姓名自动建档）支撑单班使用；离线模式免 Key 开箱即用，在线模式接 SiliconFlow bge-m3 / bge-reranker + DeepSeek 提升质量。</span></div>
+      </section>
+
+      <!-- ============ 02 PRD ============ -->
+      <section class="doc" id="prd">
+        <div class="s-head"><div class="idx">02</div><div><h3>产品需求文档（PRD）</h3><div class="en">PRODUCT REQUIREMENTS DOCUMENT</div></div></div>
+
+        <h4>2.1 产品概述</h4>
+        <div class="lead"><strong>一句话定位：</strong>面向单班级、支持多课程的"资料驱动型答疑助手 + 教师学情看板"。教师上传课件资料即建成该课知识库，学生登录提问获得带出处的引导式答案，老师从看板看到班级高频问题与资料缺口。<strong>各课程的知识库、问答记录、看板数据完全隔离。</strong></div>
+        <div class="grid g3">
+          <div class="card"><h5>产品目标</h5><p style="font-size:13px;margin:0">① 让学生能基于老师资料自助搞懂知识点；② 让老师看见班级学习盲区并反向优化教学；③ 全程可信、可控、不触碰学术诚信。</p></div>
+          <div class="card"><h5>目标用户</h5><p style="font-size:13px;margin:0">某班级的<strong>学生（约 40 人）</strong>与<strong>任课教师（1–2 人）</strong>。轻量登录双角色：工号/学号 + 姓名首次自动建档，导航按身份动态显示。</p></div>
+          <div class="card"><h5>北极星指标</h5><p style="font-size:13px;margin:0"><strong>周活跃提问学生数</strong> × <strong>教师看板周访问次数</strong>。双边都活跃，闭环才算转起来。</p></div>
+        </div>
+
+        <h4>2.2 用户场景</h4>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>用户</th><th>场景</th><th>触发</th><th>期望结果</th></tr></thead>
+          <tbody>
+            <tr><td>通用</td><td>登录进入</td><td>打开链接</td><td>选身份填工号/学号+姓名，首次自动建档；按身份只见自己的功能</td></tr>
+            <tr><td>教师</td><td>建课程</td><td>新学期开课</td><td>新建课程，每门课独立知识库，侧边栏切换当前课程</td></tr>
+            <tr><td>学生</td><td>复习时搞懂概念</td><td>看 PPT 遇到不懂的知识点</td><td>得到结合课件的通俗解释 + 出处</td></tr>
+            <tr><td>学生</td><td>做作业卡壳</td><td>题目不会做</td><td>得到思路提示，而非完整答案</td></tr>
+            <tr><td>学生</td><td>考前快速回顾</td><td>想知道某章重点</td><td>得到基于资料的要点归纳；好问题收藏进错题库</td></tr>
+            <tr><td>教师</td><td>建库</td><td>开课前上传资料</td><td>快速上传、解析后看摘要、按需查看分块并确认入库</td></tr>
+            <tr><td>教师</td><td>课后复盘</td><td>每周查看学生提问</td><td>看到高频问题、薄弱知识点、资料缺口</td></tr>
+            <tr><td>教师</td><td>补资料</td><td>发现缺口问题</td><td>补充资料后学生再问即可答对</td></tr>
+          </tbody>
+        </table></div>
+
+        <h4>2.3 功能需求清单</h4>
+        <p>优先级定义：<span class="b b-p0">P0</span> MVP 必须有 · <span class="b b-p1">P1</span> 重要 · <span class="b b-p2">P2</span> 锦上添花。状态：<span class="b b-green">已实现</span> 已在 v1.0 原型落地 · <span class="b b-gray">规划</span> 尚未实现。</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>编号</th><th>模块</th><th>功能需求</th><th>优先级</th><th>状态 / 验收要点</th></tr></thead>
+          <tbody>
+            <tr><td class="req-id">FR-U01</td><td>系统·登录</td><td>轻量登录：老师/学生双角色，工号/学号 + 姓名首次自动建档</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 无需验证码；导航按身份动态显示，越权页面静默重定向</td></tr>
+            <tr><td class="req-id">FR-U02</td><td>系统·会话</td><td>多标签页独立会话，同一链接可同时登录老师与学生</td><td><span class="b b-p1">P1</span></td><td><span class="b b-green">已实现</span> 登录态存 session_state，各标签页互不干扰</td></tr>
+            <tr><td class="req-id">FR-C01</td><td>系统·课程</td><td>用户自建课程（课程名 + 学期 + 标识色），知识库按课程隔离</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 资料/问答记录/看板互不干扰；默认课程不可删</td></tr>
+            <tr><td class="req-id">FR-S01</td><td>学生·提问</td><td>自然语言提问输入框 + 冷启动快捷提问</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 可输入、发送、显示对话</td></tr>
+            <tr><td class="req-id">FR-S02</td><td>学生·回答</td><td>基于知识库生成<strong>引导式回答</strong>（给思路不给完整答案）</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 离线抽取式 / 在线 LLM 强约束 prompt</td></tr>
+            <tr><td class="req-id">FR-S03</td><td>学生·回答</td><td>答案附<strong>出处</strong>（文件 + 页码/幻灯片号），可展开看原文片段</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 出处折叠区可展开</td></tr>
+            <tr><td class="req-id">FR-S04</td><td>学生·回答</td><td><strong>拒答机制</strong>：检索不到时明确说"资料里没找到"</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 相关性低于 0.12 拒答；触发缺口记录</td></tr>
+            <tr><td class="req-id">FR-S05</td><td>学生·反馈</td><td>三态反馈：有帮助 / 没帮助 / 资料里没有</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 反馈写入日志，供看板改进</td></tr>
+            <tr><td class="req-id">FR-S06</td><td>学生·对话</td><td>多轮对话（指代补全 query rewrite）</td><td><span class="b b-p1">P1</span></td><td><span class="b b-green">已实现</span> "那它呢"结合历史；在线走 LLM 改写，离线关键词兜底</td></tr>
+            <tr><td class="req-id">FR-S07</td><td>学生·错题库</td><td>收藏好问题到错题库，按课程分类、可复习与删除</td><td><span class="b b-p1">P1</span></td><td><span class="b b-green">已实现</span> 支持"当前课程 / 全部课程"范围；去重收藏</td></tr>
+            <tr><td class="req-id">FR-S08</td><td>学生·引导</td><td>回答后自动生成追问建议</td><td><span class="b b-p2">P2</span></td><td><span class="b b-gray">规划</span> 当前仅有冷启动快捷提问</td></tr>
+            <tr><td class="req-id">FR-T01</td><td>教师·建库</td><td>上传 PPTX/DOCX/PDF，单文件 ≤ 50MB</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 老版 .ppt/.doc 引导另存为新版</td></tr>
+            <tr><td class="req-id">FR-T02</td><td>教师·建库</td><td><strong>解析预览 + 可修正</strong>：先看摘要，按需展开分块，可删噪声块、编辑内容</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 大文件默认不铺开，避免上百块刷屏</td></tr>
+            <tr><td class="req-id">FR-T03</td><td>教师·看板</td><td>数据概览：提问总数、活跃学生、高频问题数、资料缺口数</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 四指标可查，活跃学生按登录用户区分</td></tr>
+            <tr><td class="req-id">FR-T04</td><td>教师·看板</td><td>高频问题 TOP 10（可点开看原始问法、人数、出处）</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 归一化 + 相似度聚类</td></tr>
+            <tr><td class="req-id">FR-T05</td><td>教师·看板</td><td>知识点薄弱分布（按提问涉及的块聚合）</td><td><span class="b b-p1">P1</span></td><td><span class="b b-green">已实现</span> 按 heading/doc 聚合提问数</td></tr>
+            <tr><td class="req-id">FR-T06</td><td>教师·看板</td><td><strong>知识库缺口清单</strong>（学生问了但资料里没有）</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 缺口与高频问题<strong>分开呈现</strong>，补资料后再问即可答对</td></tr>
+            <tr><td class="req-id">FR-T07</td><td>教师·沉淀</td><td>"有帮助"的问答对沉淀为标准答疑卡</td><td><span class="b b-p2">P2</span></td><td><span class="b b-gray">规划</span></td></tr>
+            <tr><td class="req-id">FR-SYS1</td><td>系统·数据</td><td>全量问答日志（问题、改写、检索块、回答、反馈、课程、时间）</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> SQLite + WAL，支持多用户并发</td></tr>
+            <tr><td class="req-id">FR-SYS2</td><td>系统·模式</td><td>离线/在线双模式：离线免 Key 开箱即用，在线提升回答质量</td><td><span class="b b-p0">P0</span></td><td><span class="b b-green">已实现</span> 配置 .env 自动切换；在线失败自动降级离线</td></tr>
+          </tbody>
+        </table></div>
+
+        <h4>2.4 核心用户故事</h4>
+        <ul>
+          <li>作为<strong>学生</strong>，我希望输入学号和姓名就能进入，不用记密码，也不会看到老师的功能。</li>
+          <li>作为<strong>学生</strong>，我希望答案能告诉我出自课件哪一页，这样我能核对老师到底怎么讲的。</li>
+          <li>作为<strong>学生</strong>，我希望它给我思路而不是完整代码，这样我能自己写出来、真的学会。</li>
+          <li>作为<strong>学生</strong>，我希望把好问题收藏进错题库，考前能按课程集中复习。</li>
+          <li>作为<strong>老师</strong>，我能创建多门课程，每门课的资料和问答互不串，学期结束清晰归档。</li>
+          <li>作为<strong>老师</strong>，我希望看到哪些问题被反复问，这样我能知道下次课该重点讲什么。</li>
+          <li>作为<strong>老师</strong>，我希望看到哪些问题资料里根本没有，这样我知道该补什么材料。</li>
+          <li>作为<strong>老师</strong>，我希望大文件解析后先看摘要、按需查看分块，而不是被上百块刷屏。</li>
+        </ul>
+
+        <h4>2.5 非功能需求</h4>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>类别</th><th>要求</th></tr></thead>
+          <tbody>
+            <tr><td><b>性能</b></td><td>单次问答端到端 &lt; 5 秒（含 API 调用）；上传解析 1 份 50 页 PPT &lt; 30 秒</td></tr>
+            <tr><td><b>成本</b></td><td>单班月运行成本控制在百元级；离线模式零成本；Embedding/Rerank 用硅基流动免费额度，LLM 用 DeepSeek</td></tr>
+            <tr><td><b>准确性</b></td><td>带出处答案的出处准确率 ≥ 95%；无依据时拒答率 100%（不编造）</td></tr>
+            <tr><td><b>隐私</b></td><td>学生提问日志用随机 user_id 作匿名标识（不含姓名学号）；轻量登录无密码，不适合外网开放</td></tr>
+            <tr><td><b>可用性</b></td><td>SQLite WAL 模式 + 15s 超时，支持多用户并发问答/收藏；同一链接多标签页独立会话；账号+姓名自动建档，无复杂账号体系</td></tr>
+            <tr><td><b>学术诚信</b></td><td>回答策略强制引导式，禁止直接输出完整作业答案；prompt 层面约束</td></tr>
+          </tbody>
+        </table></div>
+
+        <h4>2.6 版本规划</h4>
+        <div class="grid g3">
+          <div class="card" style="border-top:3px solid var(--green)"><h5><span class="b b-green">已交付</span> V1.0 可运行原型</h5><p style="font-size:12.5px;margin:0">登录双角色 + 多课程隔离 + 上传三格式与解析预览 + 带出处问答 + 拒答 + 三态反馈 + 多轮 rewrite + 错题库 + 看板三件套 + 离线/在线双模式。<strong>闭环已跑通。</strong></p></div>
+          <div class="card" style="border-top:3px solid var(--amber)"><h5><span class="b b-p1">V1.1</span> 规划</h5><p style="font-size:12.5px;margin:0">OCR 支持扫描版 PDF、回答后追问建议、知识点标签自动生成、回答质量反馈优化。</p></div>
+          <div class="card" style="border-top:3px solid var(--violet)"><h5><span class="b b-p2">V2.0</span> 规划</h5><p style="font-size:12.5px;margin:0">标准答疑卡沉淀、更细的学情分析、密码/验证码登录（若要外网开放）。</p></div>
+        </div>
+
+        <h4>2.7 成功指标</h4>
+        <div class="grid g4">
+          <div class="metric"><div class="mv">≥60%</div><div class="ml">周活跃提问学生占比</div></div>
+          <div class="metric"><div class="mv">≥3次</div><div class="ml">教师周看板访问</div></div>
+          <div class="metric"><div class="mv">≥95%</div><div class="ml">出处准确率</div></div>
+          <div class="metric"><div class="mv">↓30%</div><div class="ml">重复答疑时间（自评）</div></div>
+        </div>
+
+        <h4>2.8 风险与约束</h4>
+        <div class="note danger"><span class="ni">风险</span><span><strong>学术诚信</strong>：若被视作"作业代写工具"，可能被学校禁用 → 缓解：引导式回答 prompt 约束 + 老师可看提问记录。<br><strong>解析质量</strong>：PPT 文本框顺序、PDF 扫描件是最大质量风险 → 缓解：解析摘要 + 按需查看分块 + 可删噪声块；扫描件 OCR 待 V1.1。<br><strong>登录安全边界</strong>：轻量登录无密码，仅适合内网教学试点 → 缓解：README 明确不对外网开放。<br><strong>API Key 泄露</strong>：在线模式密钥不得进代码库 → 已缓解：.env 与 .env.example 分离，.gitignore 排除真实密钥，公开仓库已扫描确认无 Key。<br><strong>成本失控</strong>：API 调用量激增 → 缓解：离线模式零成本兜底、embedding/rerank 用免费额度。</span></div>
+      </section>
+
+      <!-- ============ 03 FLOW ============ -->
+      <section class="doc" id="flow">
+        <div class="s-head"><div class="idx">03</div><div><h3>业务流程图</h3><div class="en">BUSINESS FLOW DIAGRAMS</div></div></div>
+        <p>四张图描述系统运转：全局闭环 → 教师建库 → 学生提问 → 数据回流。</p>
+
+        <!-- Flow 1 -->
+        <div class="flow">
+          <div class="flow-title">图 1 · 全局业务闭环</div>
+          <div class="flow-desc">教师建库与学生问答通过知识库和日志连接，形成"越用越准"的正循环</div>
+          <svg viewBox="0 0 640 300" role="img" aria-label="全局业务闭环流程图">
+            <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M1 1L7 4L1 7" fill="none" stroke="#94a3b8" stroke-width="1.4"/></marker></defs>
+            <g><rect class="fnode blue" x="30" y="30" width="130" height="50" rx="8"/><text class="ftxt" x="95" y="50" text-anchor="middle">教师上传资料</text><text class="ftxt sm" x="95" y="66" text-anchor="middle">PPT/DOCX/PDF</text></g>
+            <g><rect class="fnode blue" x="255" y="30" width="130" height="50" rx="8"/><text class="ftxt" x="320" y="50" text-anchor="middle">解析·切块·入库</text><text class="ftxt sm" x="320" y="66" text-anchor="middle">预览可修正</text></g>
+            <g><rect class="fnode teal" x="480" y="30" width="130" height="50" rx="8"/><text class="ftxt" x="545" y="50" text-anchor="middle">课程知识库</text><text class="ftxt sm" x="545" y="66" text-anchor="middle">向量+关键词</text></g>
+            <line class="fedge" x1="160" y1="55" x2="253" y2="55" marker-end="url(#ar)"/>
+            <line class="fedge" x1="385" y1="55" x2="478" y2="55" marker-end="url(#ar)"/>
+
+            <g><rect class="fnode teal" x="480" y="150" width="130" height="50" rx="8"/><text class="ftxt" x="545" y="170" text-anchor="middle">混合检索+重排</text><text class="ftxt sm" x="545" y="186" text-anchor="middle">召回相关块</text></g>
+            <g><rect class="fnode teal" x="255" y="150" width="130" height="50" rx="8"/><text class="ftxt" x="320" y="170" text-anchor="middle">引导式作答</text><text class="ftxt sm" x="320" y="186" text-anchor="middle">带出处·会拒答</text></g>
+            <g><rect class="fnode teal" x="30" y="150" width="130" height="50" rx="8"/><text class="ftxt" x="95" y="170" text-anchor="middle">学生提问</text><text class="ftxt sm" x="95" y="186" text-anchor="middle">获得带出处回答</text></g>
+            <line class="fedge" x1="545" y1="80" x2="545" y2="148" marker-end="url(#ar)"/>
+            <line class="fedge" x1="480" y1="175" x2="387" y2="175" marker-end="url(#ar)"/>
+            <line class="fedge" x1="255" y1="175" x2="162" y2="175" marker-end="url(#ar)"/>
+
+            <g><rect class="fnode violet" x="30" y="245" width="130" height="42" rx="8"/><text class="ftxt" x="95" y="271" text-anchor="middle">问答日志</text></g>
+            <g><rect class="fnode amber" x="255" y="245" width="130" height="42" rx="8"/><text class="ftxt" x="320" y="271" text-anchor="middle">教师看板</text></g>
+            <g><rect class="fnode rose" x="480" y="245" width="130" height="42" rx="8"/><text class="ftxt" x="545" y="271" text-anchor="middle">补资料/讲评</text></g>
+            <line class="fedge" x1="95" y1="200" x2="95" y2="243" marker-end="url(#ar)"/>
+            <line class="fedge" x1="160" y1="266" x2="253" y2="266" marker-end="url(#ar)"/>
+            <line class="fedge" x1="385" y1="266" x2="478" y2="266" marker-end="url(#ar)"/>
+            <path class="fedge" d="M545 245 C545 220 620 220 620 80 C620 60 612 55 611 55" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+            <text class="flabel" x="600" y="135">更新</text>
+          </svg>
+        </div>
+
+        <!-- Flow 2 -->
+        <div class="flow">
+          <div class="flow-title">图 2 · 教师建库流程</div>
+          <div class="flow-desc">先选课程 → 上传 → 解析后看摘要、按需展开分块修正 → 确认入库（关键卡点），从源头保证检索质量</div>
+          <svg viewBox="0 0 640 175" role="img" aria-label="教师建库流程图">
+            <g><rect class="fnode blue" x="20" y="40" width="100" height="46" rx="8"/><text class="ftxt" x="70" y="60" text-anchor="middle">上传资料</text><text class="ftxt sm" x="70" y="76" text-anchor="middle">三格式</text></g>
+            <g><rect class="fnode blue" x="150" y="40" width="100" height="46" rx="8"/><text class="ftxt" x="200" y="60" text-anchor="middle">按结构解析</text><text class="ftxt sm" x="200" y="76" text-anchor="middle">保留页码</text></g>
+            <g><rect class="fnode amber" x="280" y="40" width="100" height="46" rx="8"/><text class="ftxt" x="330" y="58" text-anchor="middle">摘要+按需分块</text><text class="ftxt sm" x="330" y="76" text-anchor="middle">关键卡点</text></g>
+            <g><rect class="fnode blue" x="410" y="40" width="100" height="46" rx="8"/><text class="ftxt" x="460" y="60" text-anchor="middle">切块+打标签</text><text class="ftxt sm" x="460" y="76" text-anchor="middle">带元数据</text></g>
+            <g><rect class="fnode teal" x="540" y="40" width="88" height="46" rx="8"/><text class="ftxt" x="584" y="60" text-anchor="middle">入库</text><text class="ftxt sm" x="584" y="76" text-anchor="middle">向量+BM25</text></g>
+            <line class="fedge" x1="120" y1="63" x2="148" y2="63" marker-end="url(#ar)"/>
+            <line class="fedge" x1="250" y1="63" x2="278" y2="63" marker-end="url(#ar)"/>
+            <line class="fedge" x1="380" y1="63" x2="408" y2="63" marker-end="url(#ar)"/>
+            <line class="fedge" x1="510" y1="63" x2="538" y2="63" marker-end="url(#ar)"/>
+            <path class="fedge" d="M330 86 C330 125 200 125 200 86" marker-end="url(#ar)" stroke-dasharray="4 3"/>
+            <text class="flabel" x="248" y="120">不满意 → 重新修正</text>
+          </svg>
+        </div>
+
+        <!-- Flow 3 -->
+        <div class="flow">
+          <div class="flow-title">图 3 · 学生提问流程</div>
+          <div class="flow-desc">query rewrite 处理多轮指代；检索不到走拒答并写入缺口</div>
+          <svg viewBox="0 0 640 175" role="img" aria-label="学生提问流程图">
+            <g><rect class="fnode teal" x="20" y="40" width="96" height="46" rx="8"/><text class="ftxt" x="68" y="60" text-anchor="middle">学生提问</text><text class="ftxt sm" x="68" y="76" text-anchor="middle">含多轮</text></g>
+            <g><rect class="fnode teal" x="146" y="40" width="96" height="46" rx="8"/><text class="ftxt" x="194" y="60" text-anchor="middle">指代补全</text><text class="ftxt sm" x="194" y="76" text-anchor="middle">rewrite</text></g>
+            <g><rect class="fnode teal" x="272" y="40" width="96" height="46" rx="8"/><text class="ftxt" x="320" y="60" text-anchor="middle">混合检索</text><text class="ftxt sm" x="320" y="76" text-anchor="middle">+重排</text></g>
+            <g><rect class="fnode amber" x="398" y="40" width="96" height="46" rx="8"/><text class="ftxt" x="446" y="58" text-anchor="middle">有依据？</text><text class="ftxt sm" x="446" y="75" text-anchor="middle">判定</text></g>
+            <g><rect class="fnode teal" x="530" y="20" width="98" height="42" rx="8"/><text class="ftxt" x="579" y="45" text-anchor="middle">引导式作答</text></g>
+            <g><rect class="fnode rose" x="530" y="90" width="98" height="42" rx="8"/><text class="ftxt" x="579" y="109" text-anchor="middle">拒答+记缺口</text><text class="ftxt sm" x="579" y="124" text-anchor="middle">"资料里没有"</text></g>
+            <line class="fedge" x1="116" y1="63" x2="144" y2="63" marker-end="url(#ar)"/>
+            <line class="fedge" x1="242" y1="63" x2="270" y2="63" marker-end="url(#ar)"/>
+            <line class="fedge" x1="368" y1="63" x2="396" y2="63" marker-end="url(#ar)"/>
+            <line class="fedge" x1="494" y1="55" x2="528" y2="42" marker-end="url(#ar)"/><text class="flabel" x="498" y="44">是</text>
+            <line class="fedge" x1="494" y1="72" x2="528" y2="106" marker-end="url(#ar)"/><text class="flabel" x="498" y="94">否</text>
+          </svg>
+        </div>
+
+        <!-- Flow 4 -->
+        <div class="flow">
+          <div class="flow-title">图 4 · 数据回流闭环（看板的数据来源）</div>
+          <div class="flow-desc">三类反馈分流到不同处理，这是"高频问题"与"资料缺口"分开呈现的依据</div>
+          <svg viewBox="0 0 640 200" role="img" aria-label="数据回流闭环流程图">
+            <g><rect class="fnode teal" x="250" y="20" width="140" height="42" rx="8"/><text class="ftxt" x="320" y="45" text-anchor="middle">每次问答写日志</text></g>
+            <g><rect class="fnode violet" x="250" y="88" width="140" height="42" rx="8"/><text class="ftxt" x="320" y="113" text-anchor="middle">三态反馈</text></g>
+            <g><rect class="fnode blue" x="20" y="150" width="175" height="44" rx="8"/><text class="ftxt" x="107" y="170" text-anchor="middle">有帮助 → 标准答疑卡</text><text class="ftxt sm" x="107" y="185" text-anchor="middle">同类问题复用</text></g>
+            <g><rect class="fnode amber" x="232" y="150" width="176" height="44" rx="8"/><text class="ftxt" x="320" y="170" text-anchor="middle">没帮助 → 优化检索/提示词</text><text class="ftxt sm" x="320" y="185" text-anchor="middle">回答质量问题</text></g>
+            <g><rect class="fnode rose" x="445" y="150" width="175" height="44" rx="8"/><text class="ftxt" x="532" y="170" text-anchor="middle">资料里没有 → 缺口清单</text><text class="ftxt sm" x="532" y="185" text-anchor="middle">老师补资料</text></g>
+            <line class="fedge" x1="320" y1="62" x2="320" y2="86" marker-end="url(#ar)"/>
+            <path class="fedge" d="M250 109 C150 109 107 130 107 148" marker-end="url(#ar)"/>
+            <line class="fedge" x1="320" y1="130" x2="320" y2="148" marker-end="url(#ar)"/>
+            <path class="fedge" d="M390 109 C490 109 532 130 532 148" marker-end="url(#ar)"/>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ============ 04 PROTOTYPE ============ -->
+      <section class="doc" id="proto">
+        <div class="s-head"><div class="idx">04</div><div><h3>原型 + 原型说明文档</h3><div class="en">PROTOTYPE &amp; ANNOTATIONS</div></div></div>
+        <p>共 7 个页面，按真实原型界面绘制。每个原型下方配"设计目标 / 元素说明 / 关键设计决策"三段说明。</p>
+
+        <!-- 4.0 login -->
+        <h4>4.0 登录与课程管理（新增）</h4>
+        <div class="proto">
+          <div class="proto-bar"><div class="dots"><i></i><i></i><i></i></div><span class="ttl">登录 · 课程管理</span><span class="pill">FR-U01 · FR-C01 · 已实现</span></div>
+          <div class="proto-body">
+            <div class="proto-grid">
+              <div class="chat-mini">
+                <div class="ch"><b>学生知识问答系统</b><span>请先登录</span></div>
+                <div style="font-size:11px;color:var(--muted);margin-bottom:7px">选择身份</div>
+                <div style="display:flex;gap:6px;margin-bottom:9px"><span class="b b-blue" style="padding:7px 14px">老师</span><span class="b b-gray" style="padding:7px 14px">学生</span></div>
+                <div style="border:1px solid var(--line);border-radius:7px;padding:8px;margin-bottom:7px;font-size:11px;color:var(--muted)">工号 / 学号</div>
+                <div style="border:1px solid var(--line);border-radius:7px;padding:8px;margin-bottom:9px;font-size:11px;color:var(--muted)">姓名</div>
+                <div style="text-align:center"><span class="b b-green" style="padding:8px 16px">登录 / 首次建档</span></div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:9px">登录后导航按身份显示：老师见课程管理/上传建库/学情看板；学生见课程问答/错题库</div>
+              </div>
+              <div class="pnote">
+                <div class="pn-t"><span class="d"></span>设计目标</div>
+                <p style="font-size:12.5px;margin:0 0 14px">零门槛进入单班试用，同时把老师与学生的功能集合彻底分开。</p>
+                <div class="pn-t"><span class="d"></span>元素说明</div>
+                <ul><li>身份单选 + 工号/学号 + 姓名，首次自动建档、无需验证码</li><li>课程管理：新建课程（课程名/学期/标识色），侧边栏全局切换当前课程</li></ul>
+                <div class="pn-t"><span class="d"></span>关键设计决策</div>
+                <ul><li>登录态存 session_state，同一链接多标签页可同时登录不同身份、互不干扰</li><li>每门课独立知识库与看板，数据按 course_id 隔离</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.1 teacher upload -->
+        <h4>4.1 教师端 · 上传与建库</h4>
+        <div class="proto">
+          <div class="proto-bar"><div class="dots"><i></i><i></i><i></i></div><span class="ttl">教师端 / 上传资料</span><span class="pill">FR-T01 · FR-T02</span></div>
+          <div class="proto-body">
+            <div class="proto-grid">
+              <div class="chat-mini">
+                <div class="ch"><b>上传课程资料</b><span>当前课程 · 数据结构与算法（2026秋）</span></div>
+                <div style="border:1.5px dashed var(--line2);border-radius:10px;padding:26px;text-align:center;background:#fafbfc">
+                  <div style="font-size:28px;color:var(--brand)">＋</div>
+                  <div style="font-weight:600;margin:6px 0">拖拽文件到此处，或点击上传</div>
+                  <div style="font-size:11px;color:var(--muted)">支持 PPTX / DOCX / PDF，单文件 ≤ 50MB；老版 .ppt/.doc 请先另存为</div>
+                </div>
+                <div style="margin-top:14px">
+                  <div style="font-size:11.5px;font-weight:600;margin-bottom:8px">已上传</div>
+                  <div style="border:1px solid var(--line);border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:9px;margin-bottom:7px;font-size:11.5px"><span>📄</span><span style="flex:1">第5章 树与二叉树.pptx</span><span class="b b-green">已解析</span><span style="color:var(--muted)">42 块</span></div>
+                  <div style="border:1px solid var(--line);border-radius:8px;padding:9px 12px;display:flex;align-items:center;gap:9px;font-size:11.5px"><span>📄</span><span style="flex:1">数据结构教材.pdf</span><span class="b b-p1">解析中…</span></div>
+                </div>
+              </div>
+              <div class="pnote">
+                <div class="pn-t"><span class="d"></span>设计目标</div>
+                <p style="font-size:12.5px;margin:0 0 14px">让老师在 1 分钟内完成上传，并明确知道解析状态与结果质量。</p>
+                <div class="pn-t"><span class="d"></span>元素说明</div>
+                <ul><li>拖拽区：三种格式、大小限制明示，降低无效上传</li><li>文件列表：状态标签（已解析/解析中/失败）+ 切块数，给老师质量反馈</li></ul>
+                <div class="pn-t"><span class="d"></span>关键设计决策</div>
+                <ul><li>老师登录后才可见本页面（学生无此入口）</li><li>上传绑定"当前课程"，各课程资料互不干扰</li><li>解析完成后先看摘要，再决定是否展开分块（下一页）</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.2 parse preview -->
+        <h4>4.2 教师端 · 解析预览与修正</h4>
+        <div class="proto">
+          <div class="proto-bar"><div class="dots"><i></i><i></i><i></i></div><span class="ttl">教师端 / 解析预览</span><span class="pill">FR-T02 · 关键卡点</span></div>
+          <div class="proto-body">
+            <div class="proto-grid">
+              <div class="chat-mini">
+                <div class="ch"><b>解析完成</b><span>数据结构与算法 · 当前课程</span></div>
+                <div style="border:1px solid var(--line);border-radius:10px;padding:14px;background:#fafbfc">
+                  <div style="font-size:13px;font-weight:600;margin-bottom:4px">第5章 树与二叉树.pptx</div>
+                  <div style="font-size:11px;color:var(--muted);line-height:1.8">共切出 <b style="color:var(--brand)">279</b> 块 · 大小 8.8 MB<br>其中 12 块疑似噪声（页眉页脚 / 版权信息）</div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:8px">大文件默认不铺开，可先看摘要再决定</div>
+                </div>
+                <div style="display:flex;gap:6px;margin-top:12px">
+                  <span class="b b-green" style="padding:8px 12px">✓ 确认入库</span>
+                  <span class="b b-blue" style="padding:8px 12px">查看分块</span>
+                  <span class="b b-gray" style="padding:8px 12px">取消</span>
+                </div>
+                <div style="border:1px solid var(--line);border-top:none;border-radius:0 0 9px 9px;padding:11px;margin-top:6px">
+                  <div style="font-size:10.5px;color:var(--muted);margin-bottom:7px">点「查看分块」后才展开 ↓</div>
+                  <div style="font-size:11.5px;line-height:1.5;background:#f8fafc;padding:8px;border-radius:6px">块 12 · 第 23 页 · 树的遍历<br>层序遍历使用队列。根节点先入队…… <span class="b b-rose">删除此块</span></div>
+                </div>
+              </div>
+              <div class="pnote teal">
+                <div class="pn-t"><span class="d"></span>设计目标</div>
+                <p style="font-size:12.5px;margin:0 0 14px">把"解析质量"交给老师把关，同时不让上百块刷屏——先看摘要，按需深入。</p>
+                <div class="pn-t"><span class="d"></span>元素说明</div>
+                <ul><li>解析完成只显示摘要：块数、大小、噪声块提示</li><li>三按钮：确认入库 / 查看分块 / 取消</li><li>点「查看分块」才展开逐块列表，可编辑、删除、收起</li></ul>
+                <div class="pn-t"><span class="d"></span>关键设计决策</div>
+                <ul><li>大文件（如 279 块）默认折叠，避免卡死式长列表</li><li>这是建库流程的强制卡点：未确认不入库；噪声块规则预标记，老师只做确认</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.3 dashboard -->
+        <h4>4.3 教师端 · 高频问题看板（核心差异化页面）</h4>
+        <div class="proto">
+          <div class="proto-bar"><div class="dots"><i></i><i></i><i></i></div><span class="ttl">教师端 / 高频问题看板</span><span class="pill">FR-T04~T07</span></div>
+          <div class="proto-body">
+            <div class="proto-grid">
+              <div class="dash-mini">
+                <div class="dh"><b>高频问题看板</b><span>近 30 天 ▾</span></div>
+                <div class="mgrid">
+                  <div class="mcard"><div class="l">提问总数</div><div class="n">328</div></div>
+                  <div class="mcard"><div class="l">活跃学生</div><div class="n">42</div></div>
+                  <div class="mcard"><div class="l">高频问题</div><div class="n">17</div></div>
+                  <div class="mcard"><div class="l">资料缺口</div><div class="n" style="color:var(--amber)">6</div></div>
+                </div>
+                <div class="pcard">
+                  <div class="pt">高频问题 TOP 10</div>
+                  <div class="mc-bar"><span class="r">1</span><span class="tx">二叉树的层序遍历怎么写？</span><span class="ct">28 次</span></div><div class="track"><i style="width:100%"></i></div>
+                  <div class="mc-bar"><span class="r">2</span><span class="tx">图的拓扑排序有什么用？</span><span class="ct">21 次</span></div><div class="track"><i style="width:75%"></i></div>
+                  <div class="mc-bar"><span class="r">3</span><span class="tx">快速排序的平均复杂度</span><span class="ct">16 次</span></div><div class="track"><i style="width:57%"></i></div>
+                  <div class="mc-bar"><span class="r">4</span><span class="tx">栈和递归有什么区别？</span><span class="ct">12 次</span></div><div class="track"><i style="width:43%"></i></div>
+                  <div class="mc-bar"><span class="r">5</span><span class="tx">哈夫曼树怎么构造？</span><span class="ct">9 次</span></div><div class="track"><i style="width:32%"></i></div>
+                </div>
+                <div class="pcard" style="border-color:#fcd34d;background:#fffcf5">
+                  <div class="pt" style="color:#b45309">知识库缺口 · 问了但资料里没有</div>
+                  <div class="gaprow"><span class="tag">缺口</span><span style="flex:1">如果图里有环，拓扑排序结果是什么？</span><span class="btn">补资料</span></div>
+                  <div class="gaprow"><span class="tag">缺口</span><span style="flex:1">并查集这门课讲过吗？</span><span class="btn">补资料</span></div>
+                </div>
+              </div>
+              <div class="pnote teal">
+                <div class="pn-t"><span class="d"></span>设计目标</div>
+                <p style="font-size:12.5px;margin:0 0 14px">只回答老师最关心的三个问题：学生在问什么？哪里卡住了？资料缺什么？</p>
+                <div class="pn-t"><span class="d"></span>元素说明</div>
+                <ul><li>四指标概览：提问总数/活跃学生/高频问题/资料缺口（按当前课程统计）</li><li>高频问题 TOP 10：可点开看原始问法、人数、出处、当时回答</li><li>知识点薄弱分布：按提问涉及的块/标题聚合，已实现</li><li>缺口清单：与高频问题<strong>物理分开</strong>，补资料后再问即可答对</li></ul>
+                <div class="pn-t"><span class="d"></span>关键设计决策</div>
+                <ul><li><strong>高频问题 ≠ 资料缺口</strong>：前者补课，后者补资料，动作不同</li><li>不做学生个人排名/排行榜：单班易变味成监控</li><li>聚合到"题"和"知识点"层面，不到"人"</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.4 student QA -->
+        <h4>4.4 学生端 · 问答页（核心使用页面）</h4>
+        <div class="proto">
+          <div class="proto-bar"><div class="dots"><i></i><i></i><i></i></div><span class="ttl">学生端 / 问答</span><span class="pill">FR-S01~S07</span></div>
+          <div class="proto-body">
+            <div class="proto-grid">
+              <div class="chat-mini">
+                <div class="ch"><b>课程问答</b><span>当前课程：数据结构与算法</span></div>
+                <div class="bubble">二叉树的层序遍历怎么写？</div>
+                <div class="answer">
+                  <div class="ah"><div class="av">知</div><span>基于课程资料回答</span></div>
+                  <p>根据课程资料，我帮你梳理一下思路：</p>
+                  <p>1. 核心是用<strong>队列</strong>：根节点先入队，每次弹出节点访问，再把左右孩子入队……</p>
+                  <p>2. 关键点：用队列而非递归；每处理一个节点就把非空子节点入队。</p>
+                  <div class="src">出处（2 条）· 《第5章 树与二叉树.pptx》第 23 页 · 展开看原文</div>
+                  <div class="fb"><span>这条回答帮到你了吗？</span><button>有帮助</button><button>没帮助</button><button>资料里没有</button></div>
+                  <div style="margin-top:6px"><span class="b b-blue">收藏</span> <span style="font-size:10.5px;color:var(--muted)">存入错题库</span></div>
+                </div>
+                <div class="inputrow"><div class="in">输入你的问题…</div><div class="sd">发送</div></div>
+                <div style="font-size:10.5px;color:var(--muted);margin-top:9px">试试问：这门课主要讲什么？ · 什么是树的遍历？ · 快速排序的复杂度是多少？</div>
+              </div>
+              <div class="pnote">
+                <div class="pn-t"><span class="d"></span>设计目标</div>
+                <p style="font-size:12.5px;margin:0 0 14px">让学生"搞懂"而非"抄答案"，同时建立对答案的信任。</p>
+                <div class="pn-t"><span class="d"></span>元素说明</div>
+                <ul><li>引导式回答：离线抽取原文思路 / 在线大模型，给思路不给完整答案</li><li>出处折叠区：展开看文件 + 页码 + 原文片段，信任地基</li><li>冷启动快捷提问：解决"不知道问什么"（回答后追问建议规划中）</li><li>三态反馈 + 收藏：数据闭环入口，好问题进错题库</li></ul>
+                <div class="pn-t"><span class="d"></span>关键设计决策</div>
+                <ul><li>切换课程自动清空对话，避免跨课程上下文串味</li><li>多轮指代在后端做 query rewrite（在线 LLM / 离线关键词兜底）</li><li>拒答时明确说"资料里没找到"，不编造</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4.5 mistakes book -->
+        <h4>4.5 学生端 · 错题库（已实现）</h4>
+        <div class="proto">
+          <div class="proto-bar"><div class="dots"><i></i><i></i><i></i></div><span class="ttl">学生端 / 错题库</span><span class="pill">FR-S07 · 已实现</span></div>
+          <div class="proto-body">
+            <div class="proto-grid">
+              <div class="chat-mini">
+                <div class="ch"><b>错题库</b><span>查看范围：当前课程 / 全部课程</span></div>
+                <div style="font-size:10.5px;color:var(--muted);margin-bottom:8px">共收藏 2 条 · 数据结构与算法</div>
+                <div style="border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:8px"><div style="font-size:11.5px;font-weight:600">二叉树的层序遍历怎么写？</div><div style="font-size:10.5px;color:var(--muted);margin-top:4px">收藏于 昨天 20:14 · 出处：《第5章.pptx》第23页</div><div style="margin-top:6px"><span class="b b-blue">展开回答</span> <span class="b b-rose">删除</span></div></div>
+                <div style="border:1px solid var(--line);border-radius:8px;padding:10px"><div style="font-size:11.5px;font-weight:600">图的拓扑排序有什么用？</div><div style="font-size:10.5px;color:var(--muted);margin-top:4px">收藏于 3 天前 · 出处：《第6章.pdf》第41页</div></div>
+              </div>
+              <div class="pnote">
+                <div class="pn-t"><span class="d"></span>设计目标</div>
+                <p style="font-size:12.5px;margin:0 0 14px">让学生在问答页收藏的好问题集中复习，按课程分类，随时回看当时回答。</p>
+                <div class="pn-t"><span class="d"></span>关键设计决策</div>
+                <ul><li>只做"收藏 + 复习 + 删除"，<strong>不做学习时长/积分/排行榜</strong></li><li>按 user_id 隔离，同一问题去重收藏；支持当前/全部课程切换</li><li>每条带出处，可展开当时的回答</li></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note info"><span class="ni">说明</span><span>以上为按真实原型界面绘制的高保真示意（HTML 绘制），已覆盖登录、课程管理、上传建库、解析预览、看板、问答、错题库等全部核心页面与关键交互，可直接作为开发参照。真实界面采用「宣纸墨绿」典雅主题与 Material Symbols 线性图标。</span></div>
+      </section>
+
+      <!-- ============ 05 RAG ============ -->
+      <section class="doc" id="rag">
+        <div class="s-head"><div class="idx">05</div><div><h3>RAG 产品需求说明</h3><div class="en">RAG PRODUCT REQUIREMENTS</div></div></div>
+        <p>面向研发的 Detailed Requirements。核心约束：<strong>无 GPU、单班级、分钟级成本可控</strong>。<strong>双模式设计</strong>：离线模式零 Key 开箱即用（本地 TF-IDF + 抽取式回答），在线模式接云端 API 提升质量；本地只做解析/切块/检索/日志。技术栈：Python 3.13 + Streamlit + SQLite + pickle 向量索引。</p>
+
+        <h4>5.1 技术架构</h4>
+        <div class="arch"><div class="arch-wrap">
+          <svg viewBox="0 0 900 250" role="img" aria-label="RAG 技术架构图">
+            <!-- offline lane -->
+            <rect x="10" y="30" width="380" height="200" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+            <text x="25" y="52" font-size="12" font-weight="600" fill="#2563eb">离线建库链路（教师侧）</text>
+            <g><rect x="25" y="70" width="100" height="40" rx="7" fill="#eff6ff" stroke="#93c5fd"/><text x="75" y="94" text-anchor="middle" font-size="11" fill="#1e293b">文件解析</text></g>
+            <g><rect x="140" y="70" width="100" height="40" rx="7" fill="#eff6ff" stroke="#93c5fd"/><text x="190" y="94" text-anchor="middle" font-size="11" fill="#1e293b">结构切块</text></g>
+            <g><rect x="255" y="70" width="120" height="40" rx="7" fill="#eff6ff" stroke="#93c5fd"/><text x="315" y="94" text-anchor="middle" font-size="11" fill="#1e293b">解析预览修正</text></g>
+            <line class="fedge" x1="125" y1="90" x2="138" y2="90" marker-end="url(#ar)"/>
+            <line class="fedge" x1="240" y1="90" x2="253" y2="90" marker-end="url(#ar)"/>
+            <g><rect x="25" y="150" width="150" height="40" rx="7" fill="#f0fdfa" stroke="#5eead4"/><text x="100" y="174" text-anchor="middle" font-size="11" fill="#1e293b">Embedding API</text></g>
+            <g><rect x="190" y="150" width="185" height="40" rx="7" fill="#f0fdfa" stroke="#5eead4"/><text x="282" y="174" text-anchor="middle" font-size="11" fill="#1e293b">向量库 + BM25 索引</text></g>
+            <line class="fedge" x1="175" y1="170" x2="188" y2="170" marker-end="url(#ar)"/>
+            <text x="25" y="215" font-size="10" fill="#94a3b8">python-pptx / python-docx / PyMuPDF · 本地 CPU</text>
+
+            <!-- online lane -->
+            <rect x="410" y="30" width="480" height="200" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>
+            <text x="425" y="52" font-size="12" font-weight="600" fill="#0d9488">在线问答链路（学生侧）</text>
+            <g><rect x="425" y="70" width="100" height="40" rx="7" fill="#f0fdfa" stroke="#5eead4"/><text x="475" y="94" text-anchor="middle" font-size="11" fill="#1e293b">提问</text></g>
+            <g><rect x="540" y="70" width="100" height="40" rx="7" fill="#f0fdfa" stroke="#5eead4"/><text x="590" y="94" text-anchor="middle" font-size="11" fill="#1e293b">query rewrite</text></g>
+            <g><rect x="655" y="70" width="105" height="40" rx="7" fill="#f0fdfa" stroke="#5eead4"/><text x="707" y="94" text-anchor="middle" font-size="11" fill="#1e293b">混合检索</text></g>
+            <g><rect x="775" y="70" width="100" height="40" rx="7" fill="#fffbeb" stroke="#fcd34d"/><text x="825" y="94" text-anchor="middle" font-size="11" fill="#1e293b">Rerank API</text></g>
+            <line class="fedge" x1="525" y1="90" x2="538" y2="90" marker-end="url(#ar)"/>
+            <line class="fedge" x1="640" y1="90" x2="653" y2="90" marker-end="url(#ar)"/>
+            <line class="fedge" x1="760" y1="90" x2="773" y2="90" marker-end="url(#ar)"/>
+            <g><rect x="540" y="150" width="200" height="40" rx="7" fill="#f5f3ff" stroke="#c4b5fd"/><text x="640" y="174" text-anchor="middle" font-size="11" fill="#1e293b">LLM API（引导式生成 + 引用）</text></g>
+            <g><rect x="755" y="150" width="120" height="40" rx="7" fill="#fff1f2" stroke="#fda4af"/><text x="815" y="174" text-anchor="middle" font-size="11" fill="#1e293b">SQLite 日志</text></g>
+            <line class="fedge" x1="825" y1="110" x2="700" y2="148" marker-end="url(#ar)"/>
+            <line class="fedge" x1="740" y1="170" x2="753" y2="170" marker-end="url(#ar)"/>
+            <text x="425" y="215" font-size="10" fill="#94a3b8">LLM / Embedding / Rerank 均走云端 API · 无本地 GPU</text>
+          </svg>
+        </div></div>
+
+        <h4>5.2 文档处理需求</h4>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>格式</th><th>解析方案</th><th>关键信息保留</th><th>切块策略</th></tr></thead>
+          <tbody>
+            <tr><td><b>PPTX</b></td><td>python-pptx，按幻灯片抽取文本框</td><td>幻灯片序号、标题层级（按占位符/字号推断）</td><td>一页一块；超长页按文本框再切</td></tr>
+            <tr><td><b>DOCX</b></td><td>python-docx，按段落与标题样式</td><td>标题层级（Heading 1/2/3）、段落序号</td><td>按标题章节切，块 400–800 字</td></tr>
+            <tr><td><b>PDF</b></td><td>PyMuPDF（fitz）提取文本 + 页码</td><td>页码、段落；扫描件走 OCR（V1.1）</td><td>按页/段落切，跨页段落合并</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note warn"><span class="ni">关键</span><span>每个切块必须携带元数据：<code>doc_id</code> / <code>page</code>（或 <code>slide</code>）/ <code>heading</code> / <code>knowledge_tag</code>。所有"带出处回答"和"知识点薄弱分布"都依赖这些元数据，解析阶段就要写好。</span></div>
+
+        <h4>5.3 切块与元数据规格</h4>
+        <ul>
+          <li>块大小：400–800 字，块间重叠 10–15%</li>
+          <li>结构优先于长度：优先按标题/幻灯片边界切，其次才按长度</li>
+          <li>元数据（必填）：<code>doc_id</code>、<code>doc_name</code>、<code>locator</code>（页码/幻灯片号）、<code>heading</code>、<code>knowledge_tag</code></li>
+          <li>噪声过滤：页眉页脚、版权信息、"第 X 页 / 共 Y 页"等模式自动标记，供老师确认删除</li>
+        </ul>
+
+        <h4>5.4 向量化与索引（真实实现）</h4>
+        <ul>
+          <li><strong>双模式向量</strong>：<span class="b b-green">离线</span> 本地 TF-IDF（jieba 词 + 字符 bigram 混合，无需 Key）；<span class="b b-green">在线</span> 云端 Embedding API（<strong>SiliconFlow BAAI/bge-m3，1024 维</strong>），本地不跑模型</li>
+          <li><strong>向量库</strong>：轻量 pickle 索引（<code>index.pkl</code>）+ <code>chunks.json</code> 元数据，按课程独立目录 <code>data/vectorstore/{course_id}/</code> 隔离；单班几千块足够，<strong>未用 Chroma/Milvus</strong>（零外部服务、维护简单）</li>
+          <li><strong>关键词索引</strong>：rank_bm25 建 BM25 索引，与向量召回并行；查询时用同一套中文分词</li>
+          <li><strong>切换 embedding 模型后需重建索引</strong>：提供 <code>重建向量索引.py</code>（可指定课程 id），因为本地 TF-IDF 矩阵不能复用给语义向量</li>
+          <li>入库前去重：相同文档重复上传按 doc_id 覆盖，避免重复块；在线失败自动降级为抽取式回答</li>
+        </ul>
+
+        <h4>5.5 检索需求（真实实现）</h4>
+        <div class="grid g2">
+          <div class="card"><h5>混合检索 + RRF</h5><p style="font-size:12.5px;margin:0">向量召回 Top 20（语义）+ BM25 召回 Top 20（专有名词/公式/缩写）→ RRF 融合归一化。纯向量对专有名词、人名、公式经常失效，混合是底线。</p></div>
+          <div class="card"><h5>重排 Rerank</h5><p style="font-size:12.5px;margin:0">在线用 SiliconFlow <strong>BAAI/bge-reranker-v2-m3</strong> API；离线用词面覆盖加分做本地重排；API 失败自动回退本地。这是投入产出比最高的一步。</p></div>
+        </div>
+        <ul>
+          <li>融合后取 <strong>Top 5</strong> 送入生成（config.TOP_K_FINAL=5）</li>
+          <li>相关性阈值：最高分低于 <strong>0.12</strong> → 判定"无依据"，走拒答</li>
+          <li>多轮指代：检测到"它/这个/上面"等才触发 query rewrite——在线走 LLM 改写，离线用上一轮关键词兜底</li>
+          <li>中文分词：jieba 词 + 字符 bigram 混合，解决"并查集"等短专有名词被切碎导致召回失败的问题</li>
+        </ul>
+
+        <h4>5.6 生成需求（引导式回答 · 双模式）</h4>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>要求</th><th>具体实现</th></tr></thead>
+          <tbody>
+            <tr><td><b>离线抽取式</b> <span class="b b-green">已实现</span></td><td>无需 Key：只从最相关的前 2 块中按句级相关性过滤抽句（重叠度 &gt; 0.05），套"我帮你梳理思路 + 自己推导一遍"引导话术，<strong>绝不编造</strong></td></tr>
+            <tr><td><b>在线大模型生成</b> <span class="b b-green">已实现</span></td><td>DeepSeek chat，system prompt 强约束：只用【资料】作答、引导式给思路不给完整答案、3–5 句 + 关键点、每结论标 [资料n]、资料不足明说没找到；温度 0.3。失败自动降级离线</td></tr>
+            <tr><td><b>答案带出处</b> <span class="b b-green">已实现</span></td><td>每条来源含 doc_name / locator / heading / 原文片段，前端折叠为"出处（N 条）"可展开</td></tr>
+            <tr><td><b>拒答机制</b> <span class="b b-green">已实现</span></td><td>无依据时输出"这部分内容在课程资料里没找到，建议换个问法或直接问老师"，同时被看板记为资料缺口</td></tr>
+            <tr><td><b>多轮连贯</b> <span class="b b-green">已实现</span></td><td>携带最近对话历史，指代问题先 rewrite 再检索</td></tr>
+            <tr><td><b>三态反馈 + 收藏</b> <span class="b b-green">已实现</span></td><td>有帮助/没帮助/资料里没有写入日志；好问题一键收藏进错题库</td></tr>
+          </tbody>
+        </table></div>
+
+        <h4>5.7 数据闭环需求（埋点）</h4>
+        <p>每次问答写入一条日志，字段如下——这是看板与聚类的唯一数据源：</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>字段</th><th>说明</th></tr></thead>
+          <tbody>
+            <tr><td><code>log_id</code> / <code>ts</code></td><td>自增主键 / 时间戳</td></tr>
+            <tr><td><code>course_id</code></td><td>课程隔离标识——看板按课程过滤统计</td></tr>
+            <tr><td><code>student_anon</code></td><td>当前登录学生的随机 user_id（不含姓名学号），看板据此区分活跃学生</td></tr>
+            <tr><td><code>raw_query</code> / <code>rewritten_query</code></td><td>原始问题 / 改写后问题（用于聚类）</td></tr>
+            <tr><td><code>sources</code> / <code>scores</code></td><td>命中切块及出处元数据（JSON）/ 相关性分数（用于出处、薄弱分析、拒答）</td></tr>
+            <tr><td><code>answer</code> / <code>rejected</code></td><td>回答内容 / 是否拒答</td></tr>
+            <tr><td><code>mode</code> / <code>feedback</code></td><td>online/offline 模式 / 有帮助 / 没帮助 / 资料里没有 / 无</td></tr>
+          </tbody>
+        </table></div>
+        <div class="note tip"><span class="ni">聚类</span><span>高频问题聚类在单班规模（月均几百条）下<strong>不必上 KMeans</strong>：用"问题归一化（去停用词/同义词）+ 字符串相似度 + 少量人工合并"即可。知识点薄弱分布用 <code>knowledge_tag</code> 直接聚合提问数。</span></div>
+
+        <h4>5.8 质量指标与评估方法</h4>
+        <div class="grid g2">
+          <div class="card"><h5>检索质量</h5><ul style="font-size:12.5px;margin:0 0 0 16px"><li>Recall@K：正确块是否被召回</li><li>出处准确率：标注页码是否正确（目标 ≥95%）</li></ul></div>
+          <div class="card"><h5>生成质量</h5><ul style="font-size:12.5px;margin:0 0 0 16px"><li>忠实度：回答是否源于资料（人工抽检）</li><li>拒答准确率：无依据时是否正确拒答</li><li>引导式合规率：未直接给作业答案</li></ul></div>
+          <div class="card"><h5>系统质量</h5><ul style="font-size:12.5px;margin:0 0 0 16px"><li>端到端延迟 &lt; 5 秒</li><li>单次成本可控（月百元级）</li></ul></div>
+          <div class="card"><h5>产品效果</h5><ul style="font-size:12.5px;margin:0 0 0 16px"><li>周活跃提问学生占比</li><li>教师看板周访问次数</li><li>缺口被补充后的转化率</li></ul></div>
+        </div>
+        <div class="note info"><span class="ni">评估方法</span><span>上线前用教师资料构建 30–50 条"问题-标准答案-出处"测试集，每次改动 prompt 或检索策略后回归测试，追踪召回率与忠实度变化。这是避免"凭感觉调系统"的关键。</span></div>
+
+        <h4>5.9 明确不做的边界（v1.0）</h4>
+        <ul>
+          <li>不上本地大模型 / GPU：无硬件且 API 更划算；离线模式用抽取式替代</li>
+          <li>不用 Dify 云免费版做长期方案：日志仅留 30 天，直接冲掉看板数据 → 自建 SQLite 日志</li>
+          <li>不做知识图谱、学习画像、排行榜：单班规模下投入产出比低，且易变味</li>
+          <li><strong>多课程已在 v1.0 实现</strong>（不再是边界）：知识库/日志/看板按 course_id 隔离</li>
+          <li>轻量登录无密码、不做手机号验证：仅适合内网教学试点，不对外网开放</li>
+          <li>扫描版 PDF 的 OCR 未接入（V1.1 计划）；回答后追问建议为标准答疑卡沉淀待 V1.1/V2.0</li>
+        </ul>
+      </section>
+
+      <div class="doc-foot"><span>学生知识问答系统 · 产品文档集 v1.0（按真实实现修订）</span><span>产品经理视角 · 可运行原型</span></div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+  // active nav + breadcrumb on scroll
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-sec a'));
+  var sections = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  var crumb = document.getElementById('crumb');
+  var labels = {'overview':'文档总览','research':'用户调研报告','prd':'产品需求文档 PRD','flow':'业务流程图','proto':'原型 + 说明文档','rag':'RAG 产品需求说明'};
+  function onScroll(){
+    var y = window.scrollY + 120, cur = 0;
+    sections.forEach(function(s,i){ if(s && s.offsetTop <= y) cur = i; });
+    links.forEach(function(a,i){ a.classList.toggle('active', i===cur); });
+    crumb.textContent = labels[sections[cur] ? sections[cur].id : 'overview'] || '';
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+</script>
+</body>
+</html>
